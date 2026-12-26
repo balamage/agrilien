@@ -96,7 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($error === '') {
                 if ($newProfileImage) {
-                    delete_profile_image($profile['profile_image']);
+                    try {
+                        delete_profile_image($profile['profile_image']);
+                    } catch (RuntimeException $exception) {
+                        error_log('Agrilien profile image cleanup failed: ' . $exception->getMessage());
+                    }
                 }
                 $_SESSION['user']['name'] = $values['name'];
                 $_SESSION['user']['email'] = $values['email'] === '' ? null : $values['email'];
