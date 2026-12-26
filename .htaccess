@@ -1,0 +1,2 @@
+# Blocks the project folder when it sits inside an Apache web root
+Require all denied
