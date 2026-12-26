@@ -308,6 +308,19 @@ td small { margin-top: 3px; color: #90978e; font-size: 9px; }
 .order-actions form { margin: 0; }
 .whatsapp-action { display: inline-block; text-align: center; }
 .status-accepted { color: #285d78; background: #e8f2f6; }.status-completed { color: #397044; background: #eaf3e8; }.status-cancelled { color: #6d7480; background: #eff0f2; }
+.status-paused { color: #6d7480; background: #eff0f2; }
+.action-reject { color: #9a5143; }
+.verification-badge { display: inline-block; padding: 4px 8px; border-radius: 20px; background: #eaf3e8; color: #397044; font: 600 11px var(--sans); letter-spacing: 0; vertical-align: middle; }
+.review-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--line); }
+.review-form label { display: grid; gap: 6px; color: #596858; font-size: 11px; font-weight: 600; }
+.review-form select, .review-form input { height: 36px; padding: 0 10px; border: 1px solid #dfe3d8; border-radius: 5px; background: white; font-size: 12px; }
+.review-form > input:not([type="hidden"]) { flex: 1 1 180px; min-width: 0; }
+.review-form .admin-action { height: 36px; }
+.review-thanks { margin: 15px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: #596858; font-size: 12px; }
+.report-link { display: inline-block; margin-top: 16px; color: #697168; font-size: 11px; text-decoration: underline; }
+.table-edit-link { color: #477044; font-size: 11px; font-weight: 700; }
+.visibility-form { margin: 0 0 18px; }
+.edit-product-image { display: block; width: 100%; max-height: 220px; border-radius: 7px; object-fit: cover; }
 .stat-grid-admin { grid-template-columns: repeat(4, 1fr); }
 .admin-product-image { width: 48px; height: 48px; object-fit: cover; border-radius: 5px; }
 .category-strip { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: 12px; margin: 0 0 23px; }
