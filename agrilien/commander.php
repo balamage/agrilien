@@ -19,12 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values[$field] = trim((string) ($_POST[$field] ?? $default));
     }
 
-    if (!is_numeric($values['quantity']) || (float) $values['quantity'] <= 0
+    if (!is_numeric($values['quantity']) || (float) $values['quantity'] < 0.01
         || (float) $values['quantity'] > (float) $product['quantity']
-        || $values['phone'] === '' || $values['delivery_location'] === '') {
+        || $values['phone'] === '' || mb_strlen($values['phone'], 'UTF-8') > 30
+        || $values['delivery_location'] === '' || mb_strlen($values['delivery_location'], 'UTF-8') > 190) {
         $error = (float) $values['quantity'] > (float) $product['quantity']
             ? 'La quantité demandée dépasse le stock disponible.'
-            : 'Renseignez une quantité supérieure à zéro, un téléphone et un lieu de récupération ou de livraison.';
+            : 'Renseignez une quantité supérieure à zéro, un téléphone (30 caractères maximum) et un lieu de récupération ou de livraison (190 maximum).';
     } else {
         $quantity = round((float) $values['quantity'], 2);
         $unitPrice = (float) $product['price'];
@@ -68,8 +69,8 @@ require __DIR__ . '/includes/header.php';
         <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
         <label>Quantité souhaitée (<?= e($product['unit']) ?>)<input type="number" name="quantity" value="<?= e($values['quantity']) ?>" min="0.01" max="<?= e((string) $product['quantity']) ?>" step="0.01" data-order-quantity data-unit-price="<?= e((string) $product['price']) ?>" required></label>
         <div class="order-total">Montant estimé <strong data-order-total>0 FC</strong><small>hors éventuels frais de transport</small></div>
-        <label>Téléphone de contact<input type="tel" name="phone" value="<?= e($values['phone']) ?>" required></label>
-        <label>Lieu de récupération ou de livraison<input name="delivery_location" value="<?= e($values['delivery_location']) ?>" placeholder="Ex. Marché de Goma" required></label>
+        <label>Téléphone de contact<input type="tel" name="phone" maxlength="30" value="<?= e($values['phone']) ?>" required></label>
+        <label>Lieu de récupération ou de livraison<input name="delivery_location" maxlength="190" value="<?= e($values['delivery_location']) ?>" placeholder="Ex. Marché de Goma" required></label>
         <label>Message à l’agriculteur (facultatif)<textarea name="buyer_note" rows="3" placeholder="Précisez vos disponibilités ou vos questions…"><?= e($values['buyer_note']) ?></textarea></label>
         <button class="button button-dark button-full" type="submit">Envoyer la commande <span>↗</span></button>
       </form>

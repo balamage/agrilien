@@ -21,6 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$validRole || $values['name'] === '' || ($values['email'] !== '' && !filter_var($values['email'], FILTER_VALIDATE_EMAIL))
         || $values['location'] === '' || strlen($password) < 8) {
         $error = 'Vérifiez les informations saisies. Le mot de passe doit contenir au moins 8 caractères.';
+    } elseif (mb_strlen($values['name'], 'UTF-8') > 120 || mb_strlen($values['email'], 'UTF-8') > 190
+        || mb_strlen($values['location'], 'UTF-8') > 120 || mb_strlen($values['village'], 'UTF-8') > 120
+        || mb_strlen($values['activity'], 'UTF-8') > 120) {
+        $error = 'Le nom, le village et l’activité sont limités à 120 caractères, l’e-mail à 190.';
     } elseif (!preg_match('/\A[0-9]{9}\z/', $values['phone'])) {
         $error = 'Le numéro doit contenir exactement 9 chiffres après +243.';
     } else {
@@ -43,8 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             flash('success', 'Votre compte est prêt. Bienvenue dans la communauté !');
             redirect('connexion.php');
-        } catch (RuntimeException $exception) {
-            $error = $exception->getMessage();
         } catch (PDOException $exception) {
             delete_profile_image($profileImage);
             if ($exception->getCode() === '23000') {
@@ -52,6 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 throw $exception;
             }
+        } catch (RuntimeException $exception) {
+            $error = $exception->getMessage();
         } catch (Throwable $exception) {
             delete_profile_image($profileImage);
             throw $exception;
@@ -82,9 +86,9 @@ require __DIR__ . '/includes/header.php';
             <option value="farmer" <?= $values['role'] === 'farmer' ? 'selected' : '' ?>>Agriculteur — je propose ma récolte</option>
           </select>
         </label>
-        <label>Nom complet ou nom de la ferme<input name="name" value="<?= e($values['name']) ?>" placeholder="Ex. Coopérative du Kivu" autocomplete="name" required></label>
+        <label>Nom complet ou nom de la ferme<input name="name" maxlength="120" value="<?= e($values['name']) ?>" placeholder="Ex. Coopérative du Kivu" autocomplete="name" required></label>
         <div class="form-row">
-          <label>Adresse e-mail<input type="email" name="email" value="<?= e($values['email']) ?>" placeholder="vous@exemple.cd" autocomplete="email"></label>
+          <label>Adresse e-mail<input type="email" name="email" maxlength="190" value="<?= e($values['email']) ?>" placeholder="vous@exemple.cd" autocomplete="email"></label>
           <label>Téléphone / WhatsApp
             <span class="phone-input-wrap"><span class="phone-input-prefix">+243</span><input type="tel" name="phone" value="<?= e($values['phone']) ?>" placeholder="991234567" inputmode="numeric" autocomplete="tel-national" minlength="9" maxlength="9" pattern="[0-9]{9}" data-cd-phone required></span>
           </label>
@@ -99,8 +103,8 @@ require __DIR__ . '/includes/header.php';
           </select>
         </label>
         <div class="form-row">
-          <label>Village ou localité (facultatif)<input name="village" value="<?= e($values['village']) ?>" placeholder="Ex. Sake"></label>
-          <label>Activité (facultative)<input name="activity" value="<?= e($values['activity']) ?>" placeholder="Ex. Cultures vivrières"></label>
+          <label>Village ou localité (facultatif)<input name="village" maxlength="120" value="<?= e($values['village']) ?>" placeholder="Ex. Sake"></label>
+          <label>Activité (facultative)<input name="activity" maxlength="120" value="<?= e($values['activity']) ?>" placeholder="Ex. Cultures vivrières"></label>
         </div>
         <label>Mot de passe<input type="password" name="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
         <button class="button button-dark button-full" type="submit">Créer mon compte <span>↗</span></button>
