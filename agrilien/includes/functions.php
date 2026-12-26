@@ -161,7 +161,7 @@ function delete_stored_image(?string $path, string $directoryName): void
     }
 
     $file = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
-    if (is_file($file) && !unlink($file)) {
+    if (is_file($file) && !@unlink($file)) {
         throw new RuntimeException('Impossible de supprimer l’image enregistrée.');
     }
 }
