@@ -5,15 +5,28 @@ Plateforme PHP/MySQL de mise en relation entre agriculteurs et acheteurs.
 ## Démarrage rapide (Docker)
 
 Lancez `docker compose up -d` à la racine du dépôt, puis ouvrez `http://localhost:8000`.
-La base est créée au premier démarrage. Les sauvegardes SQL sont écrites dans `backups/`.
+La base est créée au premier démarrage. Les sauvegardes SQL sont écrites dans `storage/backups/`.
+
+## Structure
+
+| Dossier | Contenu |
+|---------|---------|
+| `public/` | Pages, styles, scripts et photos : le seul dossier accessible depuis le web |
+| `src/` | Logique : session, base de données, photos, sauvegarde, formats |
+| `templates/` | En-tête, pied de page et carte produit partagés |
+| `database/schema.sql` | Création et mise à jour de la base |
+| `storage/backups/` | Sauvegardes SQL, jamais versionnées |
+| `tests/smoke.sh` | Test complet du parcours, dans un environnement Docker séparé |
 
 ## Installation locale (XAMPP)
 
-1. Copiez uniquement le dossier `agrilien/` dans `htdocs`, puis démarrez Apache et MySQL depuis le panneau XAMPP.
-2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database.sql` (à la racine du dépôt, hors du dossier web).
-   En ligne de commande, utilisez `mysql --default-character-set=utf8mb4 -u root < database.sql`.
+1. Copiez le projet dans `htdocs/agrilien`, puis démarrez Apache et MySQL depuis le panneau XAMPP.
+2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database/schema.sql`.
+   En ligne de commande, utilisez `mysql --default-character-set=utf8mb4 -u root < database/schema.sql`.
 3. Par défaut, la connexion utilise `root` sans mot de passe. Pour la changer, voir « Configuration ».
-4. Ouvrez `http://localhost/agrilien/`.
+4. Ouvrez `http://localhost/agrilien/public/`.
+
+En production, faites pointer le domaine directement sur `public/`. Les fichiers `.htaccess` bloquent le reste du projet sur Apache ; un autre serveur n’en tient pas compte.
 
 Le script SQL crée la base `agrilien`, les tables, quelques produits de démonstration et le compte administrateur.
 Le même script met également à jour les colonnes et tables nécessaires s’il est importé dans une base Agrilien existante.
@@ -28,11 +41,11 @@ L’application lit ces variables d’environnement ; sans elles, elle utilise l
 | `AGRILIEN_DB_NAME` | `agrilien` |
 | `AGRILIEN_DB_USER` | `root` |
 | `AGRILIEN_DB_PASSWORD` | vide |
-| `AGRILIEN_BACKUP_DIR` | `D:\SauvegardesAgrilien` sous Windows, `/var/backups/agrilien` ailleurs |
+| `AGRILIEN_BACKUP_DIR` | `storage/backups` |
 
 - Avec Docker, copiez `.env.example` vers `.env` et définissez `AGRILIEN_DB_PASSWORD` avant le premier démarrage. Les autres valeurs sont fixées par `compose.yaml`.
-- Avec Apache, définissez-les dans la configuration du serveur, par exemple `SetEnv AGRILIEN_DB_PASSWORD "..."`. L’application ne lit pas de fichier `.env` elle-même : n’en placez jamais dans le dossier web.
-- `database.sql` crée et utilise la base `agrilien` ; adaptez ses lignes `CREATE DATABASE` et `USE` si vous changez le nom.
+- Avec Apache, définissez-les dans la configuration du serveur, par exemple `SetEnv AGRILIEN_DB_PASSWORD "..."`. L’application ne lit pas de fichier `.env` elle-même : n’en placez jamais dans `public/`.
+- `database/schema.sql` crée et utilise la base `agrilien` ; adaptez ses lignes `CREATE DATABASE` et `USE` si vous changez le nom.
 
 ## Connexion administrateur
 
@@ -54,5 +67,5 @@ Le mot de passe est stocké sous forme de hash. Changez-le pour un mot de passe 
 - Espaces agriculteur et acheteur avec menu latéral : chaque vue affiche uniquement son contenu et le menu indique clairement la vue active.
 - Barre supérieure des espaces avec profil, date et heure de Kinshasa.
 - Paramètres personnels pour modifier ses coordonnées, sa photo de profil et son mot de passe.
-- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL hors du dossier web (`D:\SauvegardesAgrilien` sous Windows, `/var/backups/agrilien` ailleurs, ou le dossier indiqué par la variable d’environnement `AGRILIEN_BACKUP_DIR`). Seuls les agriculteurs peuvent modifier leurs annonces.
+- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL hors du dossier web. Seuls les agriculteurs peuvent modifier leurs annonces.
 - Contact direct des agriculteurs par WhatsApp. Le paiement et la livraison sont convenus entre les parties ; l’intégration Mobile Money est prévue pour une version ultérieure.
