@@ -43,8 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             flash('success', 'Votre compte est prêt. Bienvenue dans la communauté !');
             redirect('connexion.php');
-        } catch (RuntimeException $exception) {
-            $error = $exception->getMessage();
         } catch (PDOException $exception) {
             delete_profile_image($profileImage);
             if ($exception->getCode() === '23000') {
@@ -52,6 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 throw $exception;
             }
+        } catch (RuntimeException $exception) {
+            $error = $exception->getMessage();
         } catch (Throwable $exception) {
             delete_profile_image($profileImage);
             throw $exception;

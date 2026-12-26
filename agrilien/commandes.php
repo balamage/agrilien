@@ -92,11 +92,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $connection->commit();
         flash('success', $message);
-    } catch (RuntimeException $exception) {
-        if ($connection->inTransaction()) {
-            $connection->rollBack();
-        }
-        flash('error', $exception->getMessage());
     } catch (PDOException $exception) {
         if ($connection->inTransaction()) {
             $connection->rollBack();
@@ -112,6 +107,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             throw $exception;
         }
+    } catch (RuntimeException $exception) {
+        if ($connection->inTransaction()) {
+            $connection->rollBack();
+        }
+        flash('error', $exception->getMessage());
     } catch (Throwable $exception) {
         if ($connection->inTransaction()) {
             $connection->rollBack();

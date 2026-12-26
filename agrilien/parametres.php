@@ -79,9 +79,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'password' => $passwordHash,
                     'id' => $profile['id'],
                 ]);
-            } catch (RuntimeException $exception) {
-                delete_profile_image($newProfileImage);
-                $error = $exception->getMessage();
             } catch (PDOException $exception) {
                 delete_profile_image($newProfileImage);
                 if ($exception->getCode() === '23000') {
@@ -89,6 +86,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     throw $exception;
                 }
+            } catch (RuntimeException $exception) {
+                delete_profile_image($newProfileImage);
+                $error = $exception->getMessage();
             } catch (Throwable $exception) {
                 delete_profile_image($newProfileImage);
                 throw $exception;

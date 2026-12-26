@@ -39,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]);
             flash('success', 'Votre annonce a été envoyée à notre équipe pour validation.');
             redirect('tableau-de-bord.php');
+        } catch (PDOException $exception) {
+            delete_product_image($imagePath);
+            throw $exception;
         } catch (RuntimeException $exception) {
             $imageError = $exception->getMessage();
         } catch (Throwable $exception) {

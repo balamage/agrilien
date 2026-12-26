@@ -60,6 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 flash('success', $status === 'pending' ? 'Annonce modifiée et renvoyée à l’administration pour vérification.' : 'Votre annonce a été mise à jour.');
                 redirect('tableau-de-bord.php');
+            } catch (PDOException $exception) {
+                delete_product_image($newImage);
+                throw $exception;
             } catch (RuntimeException $exception) {
                 $error = $exception->getMessage();
             } catch (Throwable $exception) {
