@@ -1,11 +1,11 @@
-uti# Agrilien — Le marché agricole du Nord-Kivu
+# Agrilien — Le marché agricole du Nord-Kivu
 
 Plateforme PHP/MySQL de mise en relation entre agriculteurs et acheteurs.
 
 ## Installation locale (XAMPP)
 
-1. Démarrez Apache et MySQL depuis le panneau XAMPP.
-2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database.sql`.
+1. Copiez uniquement le dossier `agrilien/` dans `htdocs`, puis démarrez Apache et MySQL depuis le panneau XAMPP.
+2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database.sql` (à la racine du dépôt, hors du dossier web).
    En ligne de commande, utilisez `mysql --default-character-set=utf8mb4 -u root < database.sql`.
 3. Vérifiez la connexion MySQL dans `includes/database.php` (par défaut : `root`, sans mot de passe).
 4. Ouvrez `http://localhost/agrilien/`.
