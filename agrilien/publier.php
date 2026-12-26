@@ -16,11 +16,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values[$field] = trim((string) ($_POST[$field] ?? $default));
     }
     $values['location'] = $user['location'];
-    if ($values['name'] === '' || !in_array($values['category'], $categories, true)
-        || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0
-        || !in_array($values['unit'], $units, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] <= 0
+    if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], $categories, true)
+        || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0 || (float) $values['price'] > 9999999999
+        || !in_array($values['unit'], $units, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0.01 || (float) $values['quantity'] > 9999999999
         || $values['location'] === '') {
-        $error = 'Vérifiez les informations : le prix et la quantité doivent être supérieurs à zéro.';
+        $error = 'Vérifiez les informations : le nom est limité à 140 caractères, le prix et la quantité doivent être supérieurs à zéro et réalistes.';
     } else {
         $imagePath = null;
         try {

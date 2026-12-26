@@ -31,11 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach (['name', 'category', 'description', 'price', 'unit', 'quantity', 'location'] as $field) {
             $values[$field] = trim((string) ($_POST[$field] ?? ''));
         }
-        if ($values['name'] === '' || !in_array($values['category'], $categories, true)
-            || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0
-            || !in_array($values['unit'], $units, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0
-            || $values['location'] === '') {
-            $error = 'Vérifiez les informations : le prix doit être positif et la quantité ne peut pas être négative.';
+        if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], $categories, true)
+            || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0 || (float) $values['price'] > 9999999999
+            || !in_array($values['unit'], $units, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0 || (float) $values['quantity'] > 9999999999
+            || $values['location'] === '' || mb_strlen($values['location'], 'UTF-8') > 120) {
+            $error = 'Vérifiez les informations : le nom est limité à 140 caractères, le lieu à 120, le prix doit être positif et la quantité ne peut pas être négative.';
         } else {
             $newImage = null;
             try {
