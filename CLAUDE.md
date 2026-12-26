@@ -24,7 +24,7 @@ find agrilien -name '*.php' -print0 | xargs -0 -n1 -P8 php -l
 
 - The README describes the XAMPP setup instead. Outside Docker, PHP needs `pdo_mysql`, `mbstring` and `fileinfo`, plus `upload_max_filesize` above 5 MB.
 - Use MariaDB (what XAMPP ships). `database.sql` relies on `ADD COLUMN IF NOT EXISTS`, which MySQL rejects.
-- Connection settings are hardcoded in `includes/database.php` (`root`, no password, `127.0.0.1`), which is why `web` shares the `db` container's network in `compose.yaml`.
+- `includes/database.php` reads `AGRILIEN_DB_HOST`, `_NAME`, `_USER` and `_PASSWORD` from the environment, defaulting to `root` without a password on `127.0.0.1`. PHP does not read `.env`; only Docker Compose does, and it passes the password on. With a password set, add `-p` to the `mariadb` commands above.
 - The admin login is in `README.md`. Keep it, `database.sql` and `backups/` outside `agrilien/`, where anyone could download them.
 
 ## Git workflow

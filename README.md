@@ -12,11 +12,27 @@ La base est créée au premier démarrage. Les sauvegardes SQL sont écrites dan
 1. Copiez uniquement le dossier `agrilien/` dans `htdocs`, puis démarrez Apache et MySQL depuis le panneau XAMPP.
 2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database.sql` (à la racine du dépôt, hors du dossier web).
    En ligne de commande, utilisez `mysql --default-character-set=utf8mb4 -u root < database.sql`.
-3. Vérifiez la connexion MySQL dans `includes/database.php` (par défaut : `root`, sans mot de passe).
+3. Par défaut, la connexion utilise `root` sans mot de passe. Pour la changer, voir « Configuration ».
 4. Ouvrez `http://localhost/agrilien/`.
 
 Le script SQL crée la base `agrilien`, les tables, quelques produits de démonstration et le compte administrateur.
 Le même script met également à jour les colonnes et tables nécessaires s’il est importé dans une base Agrilien existante.
+
+## Configuration
+
+L’application lit ces variables d’environnement ; sans elles, elle utilise les valeurs par défaut.
+
+| Variable | Valeur par défaut |
+|----------|-------------------|
+| `AGRILIEN_DB_HOST` | `127.0.0.1` |
+| `AGRILIEN_DB_NAME` | `agrilien` |
+| `AGRILIEN_DB_USER` | `root` |
+| `AGRILIEN_DB_PASSWORD` | vide |
+| `AGRILIEN_BACKUP_DIR` | `D:\SauvegardesAgrilien` sous Windows, `/var/backups/agrilien` ailleurs |
+
+- Avec Docker, copiez `.env.example` vers `.env` et définissez `AGRILIEN_DB_PASSWORD` avant le premier démarrage. Les autres valeurs sont fixées par `compose.yaml`.
+- Avec Apache, définissez-les dans la configuration du serveur, par exemple `SetEnv AGRILIEN_DB_PASSWORD "..."`. L’application ne lit pas de fichier `.env` elle-même : n’en placez jamais dans le dossier web.
+- `database.sql` crée et utilise la base `agrilien` ; adaptez ses lignes `CREATE DATABASE` et `USE` si vous changez le nom.
 
 ## Connexion administrateur
 
