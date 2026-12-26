@@ -33,5 +33,5 @@ Le mot de passe est stocké sous forme de hash. Changez-le pour un mot de passe 
 - Espaces agriculteur et acheteur avec menu latéral : chaque vue affiche uniquement son contenu et le menu indique clairement la vue active.
 - Barre supérieure des espaces avec profil, date et heure de Kinshasa.
 - Paramètres personnels pour modifier ses coordonnées, sa photo de profil et son mot de passe.
-- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL vers `D:\SauvegardesAgrilien\agrilien.sql`. Seuls les agriculteurs peuvent modifier leurs annonces.
+- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL hors du dossier web (`D:\SauvegardesAgrilien` sous Windows, `/var/backups/agrilien` ailleurs, ou le dossier indiqué par la variable d’environnement `AGRILIEN_BACKUP_DIR`). Seuls les agriculteurs peuvent modifier leurs annonces.
 - Contact direct des agriculteurs par WhatsApp. Le paiement et la livraison sont convenus entre les parties ; l’intégration Mobile Money est prévue pour une version ultérieure.

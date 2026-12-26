@@ -11,10 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'backup') {
         try {
             $backupPath = create_database_backup();
-            flash('success', 'Sauvegarde créée sur le disque D: ' . $backupPath);
+            flash('success', 'Sauvegarde créée : ' . $backupPath);
         } catch (Throwable $exception) {
             error_log('Agrilien database backup failed: ' . $exception->getMessage());
-            flash('error', 'La sauvegarde a échoué. Vérifiez que le disque D: est accessible et dispose d’espace libre.');
+            flash('error', 'La sauvegarde a échoué. Vérifiez que le dossier de sauvegarde est accessible et dispose d’espace libre.');
         }
         redirect('admin.php?view=backup');
     }
@@ -285,7 +285,7 @@ require __DIR__ . '/includes/header.php';
       <div class="panel-heading"><div><h2>Sauvegarde de la base de données</h2><span class="panel-subtitle">Créez un fichier SQL complet de la base Agrilien.</span></div></div>
       <div class="backup-content">
         <p>Le fichier sera enregistré hors du dossier web et remplacera la sauvegarde précédente à chaque nouvelle opération.</p>
-        <code class="backup-path">D:\SauvegardesAgrilien\agrilien.sql</code>
+        <code class="backup-path"><?= e(database_backup_path()) ?></code>
         <form method="post" onsubmit="return confirm('La sauvegarde existante sera remplacée. Continuer ?')">
           <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
           <input type="hidden" name="action" value="backup">
