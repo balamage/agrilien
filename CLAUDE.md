@@ -27,6 +27,15 @@ find agrilien -name '*.php' -print0 | xargs -0 -n1 -P8 php -l
 - Connection settings are hardcoded in `includes/database.php` (`root`, no password, `127.0.0.1`), which is why `web` shares the `db` container's network in `compose.yaml`.
 - The admin login is in `README.md`. Keep it, `database.sql` and `backups/` outside `agrilien/`, where anyone could download them.
 
+## Git workflow
+
+- `main` is production. Merge `dev` into it only when the project is production-ready and the user asks for it.
+- `dev` is staging. Never commit to `main` or `dev` directly.
+- Start each feature or fix on its own branch from an up-to-date `dev`: `feature/<name>`, `fix/<name>`, `docs/<name>`. When it is complete and tested, merge it into `dev` with `--no-ff`. Pull requests target `dev`.
+- Commit progressively: one logical change per commit, made as the work advances, each leaving the app working. Do not pile everything into one final commit.
+- Commits and pull requests must never carry AI attribution: no `Co-Authored-By`, no "Generated with", no bot author.
+- PHP files, `README.md` and `database.sql` use CRLF line endings. Keep them, or the whole file shows up as changed.
+
 ## Architecture
 
 Each top-level `.php` file is a page and its own controller, always in this order:
