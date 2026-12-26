@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'delivery_location' => $values['delivery_location'],
             'buyer_note' => $values['buyer_note'] ?: null,
         ]);
+        create_notification((int) $product['user_id'], 'order', 'Nouvelle commande', 'Un acheteur a commandé un de vos produits. Acceptez ou refusez sa demande.', 'commandes.php');
         flash('success', 'Votre commande a été envoyée à l’agriculteur.');
         redirect('commandes.php');
     }
