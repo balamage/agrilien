@@ -15,4 +15,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/catalog.php';
-require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/format.php';
+require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/uploads.php';

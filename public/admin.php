@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/backup.php';
 $admin = require_role('admin');
 $adminViews = ['overview', 'approvals', 'publications', 'orders', 'accounts', 'reports', 'activity', 'backup'];
 $requestedView = $_GET['view'] ?? 'overview';
