@@ -11,7 +11,7 @@ if ($workspaceUser) {
         : ($workspaceUser['role'] === 'farmer' ? 'Agriculteur' : 'Acheteur');
 }
 $unreadNotifications = 0;
-if ($workspaceUser && !$isWorkspaceLayout) {
+if ($workspaceUser) {
     $statement = db()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND read_at IS NULL');
     $statement->execute(['user_id' => $workspaceUser['id']]);
     $unreadNotifications = (int) $statement->fetchColumn();
@@ -32,6 +32,7 @@ if ($isWorkspaceLayout) {
             ['href' => 'admin.php?view=reports', 'label' => 'Signalements', 'icon' => '⚑', 'view' => 'reports'],
             ['href' => 'admin.php?view=activity', 'label' => 'Activité', 'icon' => '↗', 'view' => 'activity'],
             ['href' => 'admin.php?view=backup', 'label' => 'Sauvegarde', 'icon' => '↓', 'view' => 'backup'],
+            ['href' => 'notifications.php', 'label' => 'Notifications', 'icon' => '✉', 'pages' => ['notifications.php'], 'count' => $unreadNotifications],
             ['href' => 'parametres.php', 'label' => 'Paramètres', 'icon' => '⚙', 'pages' => ['parametres.php']],
         ];
     } elseif ($workspaceUser['role'] === 'farmer') {
@@ -40,12 +41,14 @@ if ($isWorkspaceLayout) {
             ['href' => 'tableau-de-bord.php?view=products', 'label' => 'Mes annonces', 'icon' => '▣', 'view' => 'products'],
             ['href' => 'publier.php', 'label' => 'Publier un produit', 'icon' => '+', 'pages' => ['publier.php', 'modifier-produit.php']],
             ['href' => 'commandes.php', 'label' => 'Commandes', 'icon' => '⇄', 'pages' => ['commandes.php']],
+            ['href' => 'notifications.php', 'label' => 'Notifications', 'icon' => '✉', 'pages' => ['notifications.php'], 'count' => $unreadNotifications],
             ['href' => 'parametres.php', 'label' => 'Paramètres', 'icon' => '⚙', 'pages' => ['parametres.php']],
         ];
     } else {
         $workspaceLinks = [
             ['href' => 'tableau-de-bord.php?view=overview', 'label' => 'Vue d’ensemble', 'icon' => '⌂', 'view' => 'overview'],
             ['href' => 'commandes.php', 'label' => 'Mes commandes', 'icon' => '⇄', 'pages' => ['commandes.php', 'commander.php']],
+            ['href' => 'notifications.php', 'label' => 'Notifications', 'icon' => '✉', 'pages' => ['notifications.php'], 'count' => $unreadNotifications],
             ['href' => 'parametres.php', 'label' => 'Paramètres', 'icon' => '⚙', 'pages' => ['parametres.php']],
         ];
     }
@@ -107,6 +110,7 @@ $workspaceNow = $isWorkspaceLayout ? new DateTimeImmutable('now', new DateTimeZo
         <a class="workspace-nav-link <?= $linkIsActive ? 'active' : '' ?>" href="<?= e($link['href']) ?>" aria-current="<?= $linkIsActive ? 'page' : 'false' ?>">
           <span class="workspace-nav-icon" aria-hidden="true"><?= e($link['icon']) ?></span>
           <span><?= e($link['label']) ?></span>
+          <?php if (!empty($link['count'])): ?><span class="notification-count" title="Non lues"><?= $link['count'] > 9 ? '9+' : $link['count'] ?></span><?php endif; ?>
         </a>
       <?php endforeach; ?>
     </nav>
