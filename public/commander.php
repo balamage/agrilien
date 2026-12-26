@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../src/bootstrap.php';
 $buyer = require_role('buyer');
 
 $productId = filter_var($_GET['id'] ?? $_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Commander ' . $product['name'] . ' — Agrilien';
 $workspaceLayout = true;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="auth-section">
   <div class="container order-layout">
@@ -78,4 +78,4 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

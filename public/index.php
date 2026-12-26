@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../src/bootstrap.php';
 
 $search = trim((string) ($_GET['q'] ?? ''));
 $category = trim((string) ($_GET['categorie'] ?? ''));
@@ -39,7 +39,7 @@ $availableProductCount = product_count();
 
 $pageTitle = 'Agrilien — Le marché agricole du Nord-Kivu';
 $activePage = 'home';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="hero">
   <div class="hero-grain" aria-hidden="true"></div>
@@ -102,7 +102,7 @@ require __DIR__ . '/includes/header.php';
         <div class="empty-state"><span>🌱</span><h3>Aucun résultat trouvé</h3><p>Essayez un autre nom de produit ou modifiez vos filtres.</p><a class="text-link" href="index.php#marche">Voir tous les produits ↗</a></div>
       <?php endif; ?>
       <?php foreach ($products as $product): ?>
-        <?php require __DIR__ . '/includes/product-card.php'; ?>
+        <?php require __DIR__ . '/../templates/product-card.php'; ?>
       <?php endforeach; ?>
     </div>
   </div>
@@ -116,4 +116,4 @@ require __DIR__ . '/includes/header.php';
     <span class="join-decoration">KIVU<br>✳<br>RDC</span>
   </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

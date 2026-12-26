@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../src/bootstrap.php';
 
 $productId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 if (!$productId) {
@@ -17,7 +17,7 @@ if (!$product) {
 
 $isOwnProduct = current_user() && (int) current_user()['id'] === (int) $product['user_id'];
 $pageTitle = $product['name'] . ' — Agrilien';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="product-detail-section">
   <div class="container">
@@ -51,4 +51,4 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

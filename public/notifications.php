@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../src/bootstrap.php';
 $user = require_login();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -24,7 +24,7 @@ $notifications = $statement->fetchAll();
 $unreadCount = count(array_filter($notifications, static fn(array $notification): bool => $notification['read_at'] === null));
 $pageTitle = 'Notifications — Agrilien';
 $workspaceLayout = true;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="dashboard-section">
   <div class="container">
@@ -54,4 +54,4 @@ require __DIR__ . '/includes/header.php';
     <?php endif; ?>
   </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

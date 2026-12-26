@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../src/bootstrap.php';
 $user = require_login();
 
 $statement = db()->prepare('SELECT id, name, username, email, phone, password, role, location, village, activity, profile_image FROM users WHERE id = :id');
@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Paramètres — Agrilien';
 $workspaceLayout = true;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="auth-section settings-section">
   <div class="container settings-container">
@@ -167,4 +167,4 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

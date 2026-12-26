@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/../src/bootstrap.php';
 $user = require_login();
 if ($user['role'] === 'admin') {
     redirect('admin.php');
@@ -136,7 +136,7 @@ $orders = $statement->fetchAll();
 
 $pageTitle = 'Mes commandes — Agrilien';
 $workspaceLayout = true;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="dashboard-section">
   <div class="container">
@@ -190,4 +190,4 @@ require __DIR__ . '/includes/header.php';
     <?php endif; ?>
   </div>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

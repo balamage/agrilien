@@ -130,7 +130,7 @@ function store_image_upload(array $file, string $directoryName, int $maxSize, st
         throw new RuntimeException('Choisissez une image JPG, PNG ou WebP valide.');
     }
 
-    $directory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $directoryName;
+    $directory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $directoryName;
     if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
         throw new RuntimeException('Le dossier de photos ne peut pas être créé.');
     }
@@ -160,7 +160,7 @@ function delete_stored_image(?string $path, string $directoryName): void
         return;
     }
 
-    $file = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
+    $file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
     if (is_file($file) && !@unlink($file)) {
         throw new RuntimeException('Impossible de supprimer l’image enregistrée.');
     }
@@ -178,8 +178,7 @@ function delete_profile_image(?string $path): void
 
 function database_backup_path(): string
 {
-    $directory = getenv('AGRILIEN_BACKUP_DIR')
-        ?: (PHP_OS_FAMILY === 'Windows' ? 'D:\\SauvegardesAgrilien' : '/var/backups/agrilien');
+    $directory = getenv('AGRILIEN_BACKUP_DIR') ?: dirname(__DIR__) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'backups';
 
     return $directory . DIRECTORY_SEPARATOR . 'agrilien.sql';
 }
