@@ -215,7 +215,7 @@ function create_database_backup(): string
         $connection->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
         $connection->exec('START TRANSACTION WITH CONSISTENT SNAPSHOT');
         $databaseName = str_replace('`', '``', (string) $connection->query('SELECT DATABASE()')->fetchColumn());
-        $write("-- Agrilien database backup generated on " . date(DATE_ATOM) . "\nSET NAMES utf8mb4;\nUSE `{$databaseName}`;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
+        $write("-- Agrilien database backup generated on " . date(DATE_ATOM) . "\nSET NAMES utf8mb4;\nSET time_zone = '+01:00';\nUSE `{$databaseName}`;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
 
         $tableRows = $connection->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")->fetchAll(PDO::FETCH_NUM);
         if (!$tableRows) {
