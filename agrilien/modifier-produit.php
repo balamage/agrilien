@@ -56,7 +56,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'user_id' => $farmer['id'],
                 ]);
                 if ($newImage) {
-                    delete_product_image($product['image_path']);
+                    try {
+                        delete_product_image($product['image_path']);
+                    } catch (RuntimeException $exception) {
+                        error_log('Agrilien product image cleanup failed: ' . $exception->getMessage());
+                    }
                 }
                 flash('success', $status === 'pending' ? 'Annonce modifiée et renvoyée à l’administration pour vérification.' : 'Votre annonce a été mise à jour.');
                 redirect('tableau-de-bord.php');
