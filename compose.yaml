@@ -1,8 +1,10 @@
-# Local development only: the database root account has no password.
+# Local development only. Set AGRILIEN_DB_PASSWORD in .env to give the database a password.
 services:
   db:
     image: mariadb:11.8
     environment:
+      # Applied only when the data volume is created
+      MARIADB_ROOT_PASSWORD: ${AGRILIEN_DB_PASSWORD:-}
       MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
     volumes:
       - db-data:/var/lib/mysql
@@ -20,11 +22,12 @@ services:
       dockerfile_inline: |
         FROM php:8.4-cli-alpine
         RUN docker-php-ext-install pdo_mysql
-    # Shares db's network because includes/database.php connects to 127.0.0.1
+    # Shares db's network because includes/database.php connects to 127.0.0.1 by default
     network_mode: service:db
     user: "1000:1000"
     environment:
       AGRILIEN_BACKUP_DIR: /backups
+      AGRILIEN_DB_PASSWORD: ${AGRILIEN_DB_PASSWORD:-}
     # Above the app's own 5 MB limit, so oversized photos get its error message
     command: php -d upload_max_filesize=20M -d post_max_size=24M -S 0.0.0.0:8000 -t /app
     volumes:
