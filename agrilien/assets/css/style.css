@@ -336,6 +336,20 @@ td small { margin-top: 3px; color: #90978e; font-size: 9px; }
 .workspace-nav-link:hover { background: rgba(255,255,255,.07); color: white; font-weight: 500; }
 .workspace-nav-link.active { background: #d4ef67; color: var(--forest-deep); font-weight: 500; }
 .workspace-nav-link:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.notification-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: #b3401f; color: white; font-size: 10px; font-weight: 700; line-height: 1; }
+.workspace-nav-link .notification-count { margin-left: auto; }
+.notification-list { display: grid; gap: 10px; }
+.notification-item { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 14px; padding: 16px 19px; border: 1px solid #eceee6; border-radius: 7px; background: white; }
+.notification-item.unread { border-left: 3px solid #8eb349; background: #fbfdf5; }
+.notification-symbol { font-size: 20px; line-height: 1.2; }
+.notification-content { flex: 1 1 220px; min-width: 0; }
+.notification-content strong { color: var(--forest); font-size: 14px; }
+.notification-content p { margin: 4px 0 6px; font-size: 13px; }
+.notification-content small { color: #697168; font-size: 11px; }
+.notification-actions { display: flex; align-items: center; gap: 14px; }
+.notification-actions form { margin: 0; }
+.notification-actions button { padding: 7px 10px; border: 1px solid #e6e9df; border-radius: 4px; background: white; color: #596858; font-size: 11px; font-weight: 600; }
+.notification-actions button:hover { background: #f5f6ef; }
 .workspace-nav-icon { width: 19px; display: inline-grid; place-items: center; font-size: 16px; }
 .workspace-sidebar-bottom { display: flex; flex-direction: column; gap: 4px; padding-top: 13px; margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); }
 .workspace-sidebar-bottom button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px; border: 0; border-radius: 5px; background: #9c3d34; color: white; text-align: left; font-size: 10px; }
