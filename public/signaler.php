@@ -14,19 +14,12 @@ if (!$product || (int) $product['user_id'] === (int) $reporter['id']) {
     exit('Cette annonce ne peut pas être signalée.');
 }
 
-$reasons = [
-    'inaccurate' => 'Informations ou prix inexacts',
-    'unavailable' => 'Produit indisponible',
-    'inappropriate' => 'Contenu inapproprié',
-    'fraud' => 'Suspicion de fraude',
-    'other' => 'Autre problème',
-];
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $reason = (string) ($_POST['reason'] ?? '');
     $details = trim((string) ($_POST['details'] ?? ''));
-    if (!isset($reasons[$reason]) || mb_strlen($details, 'UTF-8') > 1000) {
+    if (!isset(REPORT_REASONS[$reason]) || mb_strlen($details, 'UTF-8') > 1000) {
         $error = 'Choisissez un motif et limitez les détails à 1 000 caractères.';
     } else {
         try {
@@ -64,7 +57,7 @@ require __DIR__ . '/../templates/header.php';
       <?php if ($error): ?><div class="form-error"><?= e($error) ?></div><?php endif; ?>
       <form method="post" class="form-stack">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-        <label>Motif<select name="reason" required><option value="">Choisir un motif</option><?php foreach ($reasons as $value => $label): ?><option value="<?= e($value) ?>" <?= ($_POST['reason'] ?? '') === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
+        <label>Motif<select name="reason" required><option value="">Choisir un motif</option><?php foreach (REPORT_REASONS as $value => $label): ?><option value="<?= e($value) ?>" <?= ($_POST['reason'] ?? '') === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
         <label>Détails (facultatif)<textarea name="details" rows="4" maxlength="1000" placeholder="Indiquez les éléments utiles à vérifier…"><?= e($_POST['details'] ?? '') ?></textarea></label>
         <button class="button button-dark button-full" type="submit">Envoyer le signalement <span>↗</span></button>
       </form>

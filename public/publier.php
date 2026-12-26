@@ -1,8 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
 $user = require_role('farmer');
-$categories = ['Fruits & légumes', 'Céréales & légumineuses', 'Tubercules', 'Élevage', 'Café & cacao', 'Autres'];
-$units = ['kg', 'sac de 50 kg', 'pièce', 'litre', 'botte', 'caisse'];
 $error = '';
 $imageError = '';
 $values = ['name' => '', 'category' => '', 'description' => '', 'price' => '', 'unit' => 'kg', 'quantity' => '', 'location' => $user['location']];
@@ -16,9 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values[$field] = trim((string) ($_POST[$field] ?? $default));
     }
     $values['location'] = $user['location'];
-    if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], $categories, true)
+    if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], PRODUCT_CATEGORIES, true)
         || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0 || (float) $values['price'] > 9999999999
-        || !in_array($values['unit'], $units, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0.01 || (float) $values['quantity'] > 9999999999
+        || !in_array($values['unit'], PRODUCT_UNITS, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0.01 || (float) $values['quantity'] > 9999999999
         || $values['location'] === '') {
         $error = 'Vérifiez les informations : le nom est limité à 140 caractères, le prix et la quantité doivent être supérieurs à zéro et réalistes.';
     } else {
@@ -63,13 +61,13 @@ require __DIR__ . '/../templates/header.php';
       <form method="post" enctype="multipart/form-data" class="form-stack">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <label>Nom du produit<input name="name" value="<?= e($values['name']) ?>" placeholder="Ex. Haricots rouges du Kivu" maxlength="140" required></label>
-        <label>Catégorie<select name="category" required><option value="">Choisir une catégorie</option><?php foreach ($categories as $item): ?><option value="<?= e($item) ?>" <?= $values['category'] === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
+        <label>Catégorie<select name="category" required><option value="">Choisir une catégorie</option><?php foreach (PRODUCT_CATEGORIES as $item): ?><option value="<?= e($item) ?>" <?= $values['category'] === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
         <?php if ($imageError): ?><div class="form-error"><?= e($imageError) ?></div><?php endif; ?>
         <label>Photo du produit (JPG, PNG ou WebP · 5 Mo maximum)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
         <label>Description<textarea name="description" rows="4" placeholder="Parlez de votre produit, de sa récolte et de ses qualités…" required><?= e($values['description']) ?></textarea></label>
         <div class="form-row">
           <label>Prix (FC)<input type="number" name="price" value="<?= e($values['price']) ?>" min="1" step="1" placeholder="2 500" required></label>
-          <label>Unité<select name="unit"><?php foreach ($units as $unit): ?><option value="<?= e($unit) ?>" <?= $values['unit'] === $unit ? 'selected' : '' ?>><?= e($unit) ?></option><?php endforeach; ?></select></label>
+          <label>Unité<select name="unit"><?php foreach (PRODUCT_UNITS as $unit): ?><option value="<?= e($unit) ?>" <?= $values['unit'] === $unit ? 'selected' : '' ?>><?= e($unit) ?></option><?php endforeach; ?></select></label>
         </div>
         <div class="form-row">
           <label>Quantité disponible<input type="number" name="quantity" value="<?= e($values['quantity']) ?>" min="0.01" step="0.01" placeholder="100" required></label>

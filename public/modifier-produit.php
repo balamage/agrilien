@@ -10,8 +10,6 @@ if (!$product) {
     exit('Cette annonce n’existe pas dans votre espace.');
 }
 
-$categories = ['Fruits & légumes', 'Céréales & légumineuses', 'Tubercules', 'Élevage', 'Café & cacao', 'Autres'];
-$units = ['kg', 'sac de 50 kg', 'pièce', 'litre', 'botte', 'caisse'];
 $error = '';
 $values = $product;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -31,9 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach (['name', 'category', 'description', 'price', 'unit', 'quantity', 'location'] as $field) {
             $values[$field] = trim((string) ($_POST[$field] ?? ''));
         }
-        if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], $categories, true)
+        if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], PRODUCT_CATEGORIES, true)
             || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0 || (float) $values['price'] > 9999999999
-            || !in_array($values['unit'], $units, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0 || (float) $values['quantity'] > 9999999999
+            || !in_array($values['unit'], PRODUCT_UNITS, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0 || (float) $values['quantity'] > 9999999999
             || $values['location'] === '' || mb_strlen($values['location'], 'UTF-8') > 120) {
             $error = 'Vérifiez les informations : le nom est limité à 140 caractères, le lieu à 120, le prix doit être positif et la quantité ne peut pas être négative.';
         } else {
@@ -95,9 +93,9 @@ require __DIR__ . '/../templates/header.php';
       <form method="post" enctype="multipart/form-data" class="form-stack">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>"><input type="hidden" name="action" value="update">
         <label>Nom du produit<input name="name" value="<?= e($values['name']) ?>" maxlength="140" required></label>
-        <label>Catégorie<select name="category" required><?php foreach ($categories as $item): ?><option value="<?= e($item) ?>" <?= $values['category'] === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
+        <label>Catégorie<select name="category" required><?php foreach (PRODUCT_CATEGORIES as $item): ?><option value="<?= e($item) ?>" <?= $values['category'] === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
         <label>Description<textarea name="description" rows="4" required><?= e($values['description']) ?></textarea></label>
-        <div class="form-row"><label>Prix (FC)<input type="number" name="price" value="<?= e((string) $values['price']) ?>" min="1" step="1" required></label><label>Unité<select name="unit"><?php foreach ($units as $unit): ?><option value="<?= e($unit) ?>" <?= $values['unit'] === $unit ? 'selected' : '' ?>><?= e($unit) ?></option><?php endforeach; ?></select></label></div>
+        <div class="form-row"><label>Prix (FC)<input type="number" name="price" value="<?= e((string) $values['price']) ?>" min="1" step="1" required></label><label>Unité<select name="unit"><?php foreach (PRODUCT_UNITS as $unit): ?><option value="<?= e($unit) ?>" <?= $values['unit'] === $unit ? 'selected' : '' ?>><?= e($unit) ?></option><?php endforeach; ?></select></label></div>
         <div class="form-row"><label>Quantité disponible<input type="number" name="quantity" value="<?= e((string) $values['quantity']) ?>" min="0" step="0.01" required></label><label>Localisation<input name="location" value="<?= e($values['location']) ?>" required></label></div>
         <?php if ($product['image_path']): ?><img class="edit-product-image" src="<?= e($product['image_path']) ?>" alt="Photo actuelle de <?= e($product['name']) ?>"><?php endif; ?>
         <label>Remplacer la photo (facultatif)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>

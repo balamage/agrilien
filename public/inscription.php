@@ -97,7 +97,7 @@ require __DIR__ . '/../templates/header.php';
         <label>Ville ou territoire
           <select name="location" required>
             <option value="">Choisir votre localisation</option>
-            <?php foreach (['Goma', 'Beni', 'Butembo', 'Rutshuru', 'Masisi', 'Walikale', 'Lubero', 'Nyiragongo'] as $location): ?>
+            <?php foreach (TOWNS as $location): ?>
               <option value="<?= e($location) ?>" <?= $values['location'] === $location ? 'selected' : '' ?>><?= e($location) ?></option>
             <?php endforeach; ?>
           </select>

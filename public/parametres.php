@@ -10,7 +10,7 @@ if (!$profile) {
     exit('Compte introuvable.');
 }
 
-$locations = ['Goma', 'Beni', 'Butembo', 'Rutshuru', 'Masisi', 'Walikale', 'Lubero', 'Nyiragongo'];
+$locations = TOWNS;
 if (!in_array($profile['location'], $locations, true)) {
     $locations[] = $profile['location'];
 }

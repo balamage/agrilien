@@ -110,15 +110,6 @@ $reports = db()->query("SELECT r.*, p.name AS product_name, reporter.name AS rep
 $recent = db()->query("SELECT p.*, u.name AS farmer_name FROM products p JOIN users u ON u.id = p.user_id WHERE p.status <> 'pending' ORDER BY p.created_at DESC LIMIT 8")->fetchAll();
 $accounts = db()->query("SELECT id, name, email, phone, role, location, status, verified_at FROM users WHERE role <> 'admin' ORDER BY created_at DESC LIMIT 50")->fetchAll();
 $recentOrders = db()->query('SELECT o.*, p.name AS product_name, p.unit, buyer.name AS buyer_name, farmer.name AS farmer_name FROM orders o JOIN products p ON p.id = o.product_id JOIN users buyer ON buyer.id = o.buyer_id JOIN users farmer ON farmer.id = o.farmer_id ORDER BY o.created_at DESC LIMIT 10')->fetchAll();
-$categoryStats = db()->query("SELECT category, COUNT(*) AS total FROM products WHERE status = 'published' GROUP BY category ORDER BY total DESC")->fetchAll();
-$territoryStats = db()->query("SELECT location, COUNT(*) AS total FROM products WHERE status = 'published' GROUP BY location ORDER BY total DESC LIMIT 8")->fetchAll();
-$reportReasons = [
-    'inaccurate' => 'Informations ou prix inexacts',
-    'unavailable' => 'Produit indisponible',
-    'inappropriate' => 'Contenu inapproprié',
-    'fraud' => 'Suspicion de fraude',
-    'other' => 'Autre problème',
-];
 $stats = [
     'farmers' => (int) db()->query("SELECT COUNT(*) FROM users WHERE role = 'farmer'")->fetchColumn(),
     'buyers' => (int) db()->query("SELECT COUNT(*) FROM users WHERE role = 'buyer'")->fetchColumn(),
@@ -253,7 +244,7 @@ require __DIR__ . '/../templates/header.php';
             <article class="admin-product">
               <div class="admin-product-icon">⚑</div>
               <div class="admin-product-details">
-                <span class="eyebrow"><?= e($reportReasons[$report['reason']] ?? $report['reason']) ?></span>
+                <span class="eyebrow"><?= e(REPORT_REASONS[$report['reason']] ?? $report['reason']) ?></span>
                 <h3><?= e($report['product_name']) ?></h3>
                 <p><?= e($report['details'] ?: 'Aucun détail complémentaire fourni.') ?></p>
                 <small>Signalé par <?= e($report['reporter_name']) ?> · <?= e($report['created_at']) ?></small>
