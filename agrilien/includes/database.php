@@ -6,10 +6,10 @@ function db(): PDO
     static $connection;
 
     if (!$connection) {
-        $host = '127.0.0.1';
-        $database = 'agrilien';
-        $username = 'root';
-        $password = '';
+        $host = getenv('AGRILIEN_DB_HOST') ?: '127.0.0.1';
+        $database = getenv('AGRILIEN_DB_NAME') ?: 'agrilien';
+        $username = getenv('AGRILIEN_DB_USER') ?: 'root';
+        $password = (string) getenv('AGRILIEN_DB_PASSWORD');
         $dsn = "mysql:host={$host};dbname={$database};charset=utf8mb4";
 
         $connection = new PDO($dsn, $username, $password, [
