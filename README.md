@@ -2,6 +2,11 @@
 
 Plateforme PHP/MySQL de mise en relation entre agriculteurs et acheteurs.
 
+## Démarrage rapide (Docker)
+
+Lancez `docker compose up -d` à la racine du dépôt, puis ouvrez `http://localhost:8000`.
+La base est créée au premier démarrage. Les sauvegardes SQL sont écrites dans `backups/`.
+
 ## Installation locale (XAMPP)
 
 1. Copiez uniquement le dossier `agrilien/` dans `htdocs`, puis démarrez Apache et MySQL depuis le panneau XAMPP.
