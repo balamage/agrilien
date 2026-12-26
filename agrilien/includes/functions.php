@@ -176,18 +176,26 @@ function delete_profile_image(?string $path): void
     delete_stored_image($path, 'profiles');
 }
 
+function database_backup_path(): string
+{
+    $directory = getenv('AGRILIEN_BACKUP_DIR')
+        ?: (PHP_OS_FAMILY === 'Windows' ? 'D:\\SauvegardesAgrilien' : '/var/backups/agrilien');
+
+    return $directory . DIRECTORY_SEPARATOR . 'agrilien.sql';
+}
+
 function create_database_backup(): string
 {
-    $directory = 'D:\\SauvegardesAgrilien';
-    if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
-        throw new RuntimeException('Le dossier de sauvegarde sur le disque D: ne peut pas être créé.');
+    $backupPath = database_backup_path();
+    $directory = dirname($backupPath);
+    if (!is_dir($directory) && !@mkdir($directory, 0750, true) && !is_dir($directory)) {
+        throw new RuntimeException('Le dossier de sauvegarde ne peut pas être créé.');
     }
 
-    $backupPath = $directory . DIRECTORY_SEPARATOR . 'agrilien.sql';
     $temporaryPath = $backupPath . '.tmp.' . bin2hex(random_bytes(8));
     $file = @fopen($temporaryPath, 'xb');
     if ($file === false) {
-        throw new RuntimeException('Le fichier temporaire de sauvegarde ne peut pas être créé sur le disque D:.');
+        throw new RuntimeException('Le fichier temporaire de sauvegarde ne peut pas être créé.');
     }
 
     $connection = db();
@@ -197,7 +205,7 @@ function create_database_backup(): string
         while ($offset < $length) {
             $written = fwrite($file, substr($contents, $offset));
             if ($written === false || $written === 0) {
-                throw new RuntimeException('L’écriture de la sauvegarde a échoué. Vérifiez l’espace disponible sur le disque D:.');
+                throw new RuntimeException('L’écriture de la sauvegarde a échoué. Vérifiez l’espace disponible.');
             }
             $offset += $written;
         }
@@ -301,7 +309,7 @@ function create_database_backup(): string
         }
         $file = null;
         if (!rename($temporaryPath, $backupPath)) {
-            throw new RuntimeException('La sauvegarde terminée ne peut pas remplacer le fichier existant sur le disque D:.');
+            throw new RuntimeException('La sauvegarde terminée ne peut pas remplacer le fichier existant.');
         }
     } catch (Throwable $exception) {
         if ($connection->inTransaction()) {

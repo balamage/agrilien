@@ -1,11 +1,11 @@
-uti# Agrilien — Le marché agricole du Nord-Kivu
+# Agrilien — Le marché agricole du Nord-Kivu
 
 Plateforme PHP/MySQL de mise en relation entre agriculteurs et acheteurs.
 
 ## Installation locale (XAMPP)
 
-1. Démarrez Apache et MySQL depuis le panneau XAMPP.
-2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database.sql`.
+1. Copiez uniquement le dossier `agrilien/` dans `htdocs`, puis démarrez Apache et MySQL depuis le panneau XAMPP.
+2. Ouvrez `http://localhost/phpmyadmin`, puis importez `database.sql` (à la racine du dépôt, hors du dossier web).
    En ligne de commande, utilisez `mysql --default-character-set=utf8mb4 -u root < database.sql`.
 3. Vérifiez la connexion MySQL dans `includes/database.php` (par défaut : `root`, sans mot de passe).
 4. Ouvrez `http://localhost/agrilien/`.
@@ -33,5 +33,5 @@ Le mot de passe est stocké sous forme de hash. Changez-le pour un mot de passe 
 - Espaces agriculteur et acheteur avec menu latéral : chaque vue affiche uniquement son contenu et le menu indique clairement la vue active.
 - Barre supérieure des espaces avec profil, date et heure de Kinshasa.
 - Paramètres personnels pour modifier ses coordonnées, sa photo de profil et son mot de passe.
-- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL vers `D:\SauvegardesAgrilien\agrilien.sql`. Seuls les agriculteurs peuvent modifier leurs annonces.
+- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL hors du dossier web (`D:\SauvegardesAgrilien` sous Windows, `/var/backups/agrilien` ailleurs, ou le dossier indiqué par la variable d’environnement `AGRILIEN_BACKUP_DIR`). Seuls les agriculteurs peuvent modifier leurs annonces.
 - Contact direct des agriculteurs par WhatsApp. Le paiement et la livraison sont convenus entre les parties ; l’intégration Mobile Money est prévue pour une version ultérieure.
