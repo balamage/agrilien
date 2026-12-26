@@ -1,0 +1,38 @@
+# Local development only: the database root account has no password.
+services:
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+      # Imported only when the data volume is empty
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    ports:
+      - "127.0.0.1:8000:8000" # the web service, which shares this network
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+
+  web:
+    build:
+      dockerfile_inline: |
+        FROM php:8.4-cli-alpine
+        RUN docker-php-ext-install pdo_mysql
+    # Shares db's network because includes/database.php connects to 127.0.0.1
+    network_mode: service:db
+    user: "1000:1000"
+    environment:
+      AGRILIEN_BACKUP_DIR: /backups
+    # Above the app's own 5 MB limit, so oversized photos get its error message
+    command: php -d upload_max_filesize=20M -d post_max_size=24M -S 0.0.0.0:8000 -t /app
+    volumes:
+      - ./agrilien:/app
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
