@@ -1,46 +1,38 @@
 # Design
 
-The look of the whole app. One stylesheet, `public/assets/css/site.css`; shared layout in `templates/header.php` and `footer.php`.
+The look of the whole app: the original Agrilien design, with readable lettering. One stylesheet, `public/assets/css/site.css`; shared layout in `templates/header.php` and `footer.php`.
 
-## Idea
-
-The hills of Nord-Kivu at first light, painted flat in layers of green. On the landing page a loaded chukudu brings the harvest to town, and its price signs are real listings. Inside the app the same greens stay quiet and the work comes first.
+The owner asked twice to keep the original look. Improve details; do not replace the layout, the colours or the headings.
 
 ## Colour
 
 | Name | Value | Use |
 |---|---|---|
-| Forest | `#0d3b26` | Headings, sidebar, statistics, footer |
-| Green | `#17703f` | Main buttons, icons, links |
-| Tender | `#bfe0b2` | Confirmed states, avatars, pictures |
-| Mist | `#e9f5df` | Hero sky, selected rows, notes |
-| Maize | `#f4b92f` | Price signs and unread counts only |
-| Ink | `#12281c` | Text and field borders |
-| Wood | `#c98a4b`, `#8a5529` | The chukudu, sign frames |
+| Forest | `#153d2a` | Hero, headings, main buttons |
+| Deep forest | `#102f21` | Sidebar, footer |
+| Lime | `#d4ef67` | Hero button and accent word, active menu item, unread counts |
+| Moss | `#5f7a35` | The italic word in headings on a light background |
+| Field, paper | `#f7f7f1`, `#fffefa` | Page and header backgrounds |
+| Ink, soft ink | `#1c2b21`, `#59665b` | Text |
 
-Red (`#9b2f17` on `#fbe3dc`) is only for errors, refusals and deleting. No gradients between hues, no glow, no drop shadows.
+Red is only for signing out, errors, refusals and deleting.
 
 ## Type
 
-Familjen Grotesk for everything, self-hosted, weights 400 to 700. Sentence case everywhere.
+- **Manrope** for headings and prices, **DM Sans** for everything else, **Gelasio italic** for the one accent word of a heading. All self-hosted. Gelasio has the shapes of Georgia, which phones do not have.
+- No text below 14px. Sentence case, no wide letter-spacing.
+- Headings are only slightly tightened (-0.03em at most), so words stay apart.
 
 ## Parts
 
-- **Price sign:** name, price and unit on a painted board. Always show the unit.
+- **Heading:** a short line with a dash, then a title that ends on an italic word (« Mes *annonces.* »).
+- **Hero:** the arched field photo with its stamp, caption and product count.
+- **Cards:** white, thin pale border, rounded. Numbers on the dashboards sit in the same cards.
+- **Forms:** large heading on the left, white card on the right.
+- **Icons:** Phosphor duotone from `icons.svg`, through `icon()`. No emoji, because they look different on every phone.
 - **Harvest drawings:** one per category in `recoltes/`, shown when a listing has no photo.
-- **Icons:** Phosphor duotone from `icons.svg`, through `icon()`. No emoji.
-- **Buttons:** green for the main action, white with a pale border for the others, red text to delete.
-- **Badges:** the state of an order or listing, always with a word.
-- **Phones:** sidebar becomes a tab bar with four links and a menu; tables become cards.
+- **Phones:** the sidebar becomes a tab bar with four links and a menu; tables become cards.
 
-## Motion
+## Photo
 
-On the landing page the chukudu rolls in once and its signs go up. Nothing loops, and everything stops with `prefers-reduced-motion`.
-
-## Rules
-
-- No invented figures, reviews or partners.
-- Say plainly that payment and delivery happen between people.
-- Keep the volcano calm: Nyiragongo destroyed parts of Goma in 2002 and 2021.
-
-The drawings were made for this project as SVG code; no photo or outside artwork is used.
+`champ.webp` is a stock photo from Unsplash (photo-1500382017468-9049fed747ef). It does not show Nord-Kivu; replace it with a local photo when there is one.

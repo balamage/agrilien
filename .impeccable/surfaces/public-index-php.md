@@ -9,9 +9,9 @@ Persuade surface. Audience: buyers on phones in Goma and Nord-Kivu, then farmers
 
 ## Direction contract
 
-THESIS: The page is a Congolese popular painting you can shop from. The road comes down from the hills with the harvest and ends in town. It is green because the hills are, and it uses no stock field photo.
-OWN-WORLD: Greens from pale mist to deep forest, maize for price signs only, wood for the chukudu. Familjen Grotesk. Flat painted layers. (The owner replaced the first blue and red palette with green.)
-STORY: Real farmers, real prices; find, order, agree on WhatsApp; or paint your own sign and sell.
-FIRST VIEWPORT: Full-width painted Virunga landscape. Headline and working search on the open sky at left; at right a loaded chukudu, large, whose price signs are live listings.
-FORM: Peinture populaire and enseigne peinte, sixth on the ordered list. seed: see concept-seed fb11acc4
+THESIS: The owner's original page, kept: dark green hero with an arched field photo and a lime accent. Only lettering, spacing and phone layout are improved.
+OWN-WORLD: Forest green, lime, pale paper. Manrope, DM Sans and an italic serif for one word per heading.
+STORY: See that the market is local, look through the products, open one, order; farmers are invited to join at the end.
+FIRST VIEWPORT: « De la terre à votre table. » on forest green, lime button, arched field photo with stamp and live product count.
+FORM: The original composition, at the owner's request.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
