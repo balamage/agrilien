@@ -119,7 +119,7 @@ $pageTitle = 'Paramètres — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1>Paramètres</h1></div></div>
+<div class="page-head"><div><p class="eyebrow">Profil et sécurité</p><h1>Paramètres <em>du compte.</em></h1></div></div>
 <form method="post" enctype="multipart/form-data" class="form panel narrow">
   <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
   <?= csrf_field() ?>

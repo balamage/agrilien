@@ -55,43 +55,43 @@ $navLink = static function (array $link) use (&$here, $count): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d3b26">
+  <meta name="theme-color" content="#153d2a">
   <meta name="description" content="<?= e($pageDescription) ?>">
   <title><?= e($pageTitle ?? 'Agrilien') ?></title>
-  <link rel="preload" href="assets/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body<?= $isWorkspace ? ' class="workspace"' : '' ?>>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <?php if ($isWorkspace): ?>
 <aside class="sidebar" id="menu">
-  <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="52" height="52" alt=""><span>Agrilien</span></a>
+  <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="78" height="78" alt="Agrilien, accueil"><span>Du champ au marché, ensemble.</span></a>
   <nav aria-label="Menu de l’espace"><?= implode('', array_map($navLink, $links)) ?></nav>
   <form action="deconnexion.php" method="post"><?= csrf_field() ?><button type="submit"><?= icon('sign-out') ?><span>Déconnexion</span></button></form>
 </aside>
 <div class="workspace-main">
   <header class="topbar">
-    <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="44" height="44" alt="Agrilien, accueil"></a>
+    <a class="topbar-user" href="parametres.php"><?= avatar($visitor['name'], $visitor['profile_image'] ?? null) ?><span><strong><?= e($visitor['name']) ?></strong><?= ['admin' => 'Administrateur', 'farmer' => 'Agriculteur', 'buyer' => 'Acheteur'][$visitor['role']] ?></span></a>
     <a class="topbar-link" href="index.php#marche">Voir le marché</a>
     <a class="topbar-icon" href="notifications.php" aria-label="Notifications<?= $unreadNotifications ? ', ' . $unreadNotifications . ' non lues' : '' ?>"><?= icon('bell') ?><?= $count($unreadNotifications) ?></a>
-    <a class="topbar-user" href="parametres.php"><?= avatar($visitor['name'], $visitor['profile_image'] ?? null) ?><span><strong><?= e($visitor['name']) ?></strong><?= ['admin' => 'Administrateur', 'farmer' => 'Agriculteur', 'buyer' => 'Acheteur'][$visitor['role']] ?></span></a>
+    <p class="clock" data-clock title="Heure de Kinshasa"><span></span><strong></strong></p>
   </header>
 <?php else: ?>
 <header class="site-header">
   <div class="wrap site-bar">
-    <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="56" height="56" alt="Agrilien, accueil"></a>
+    <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="60" height="60" alt="Agrilien, accueil"><span>Du champ au marché, ensemble.</span></a>
     <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><?= icon('list') ?></button>
     <nav class="main-nav" id="menu" aria-label="Navigation principale">
+      <a href="index.php"<?= basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? ' aria-current="page"' : '' ?>>Accueil</a>
       <a href="index.php#marche">Le marché</a>
-      <a href="index.php#commande">Comment commander</a>
       <?php if ($visitor): ?>
         <?php if ($visitor['role'] !== 'admin'): ?><a href="messages.php">Messages<?= $count($unreadMessages) ?></a><?php endif; ?>
         <a href="notifications.php">Notifications<?= $count($unreadNotifications) ?></a>
         <a class="button button-small" href="<?= $visitor['role'] === 'admin' ? 'admin.php' : 'tableau-de-bord.php' ?>">Mon espace</a>
       <?php else: ?>
-        <a href="index.php#vendre">Vendre</a>
         <a href="connexion.php">Connexion</a>
-        <a class="button button-small" href="inscription.php">Créer un compte</a>
+        <a class="button button-small" href="inscription.php">Rejoindre Agrilien</a>
       <?php endif; ?>
     </nav>
   </div>

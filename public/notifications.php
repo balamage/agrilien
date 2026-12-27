@@ -25,7 +25,7 @@ $pageTitle = 'Notifications — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1>Notifications</h1></div><?= $unreadCount ? post_button('Tout marquer comme lu', ['action' => 'read_all']) : '' ?></div>
+<div class="page-head"><div><p class="eyebrow">Votre espace Agrilien</p><h1>Vos <em>notifications.</em></h1></div><?= $unreadCount ? post_button('Tout marquer comme lu', ['action' => 'read_all']) : '' ?></div>
 <?php if (!$notifications): ?>
   <p class="quiet-note">Rien de nouveau pour l’instant.</p>
 <?php else: ?>

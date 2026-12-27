@@ -174,7 +174,7 @@ switch ($workspaceView) {
 }
 
 $titles = [
-    'overview' => ['Vue d’ensemble', ''],
+    'overview' => ['Le Kivu, <em>en un coup d’œil.</em>', 'Gérez la communauté, les annonces et les commandes.'],
     'approvals' => ['Annonces à revoir', 'Les annonces refusées puis corrigées attendent votre décision ici.'],
     'publications' => ['Annonces en ligne', 'Retirez une annonce interdite ou trompeuse. Ses commandes restent dans l’historique.'],
     'orders' => ['Commandes', 'Les 50 plus récentes.'],
@@ -184,12 +184,12 @@ $titles = [
     'activity' => ['Activité', 'Les 30 dernières annonces, tous états confondus.'],
     'backup' => ['Sauvegarde', 'Un fichier SQL complet, enregistré hors du dossier web.'],
 ];
-$pageTitle = $titles[$workspaceView][0] . ' — Administration Agrilien';
+$pageTitle = strip_tags($titles[$workspaceView][0]) . ' — Administration Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
 <div class="page-head">
-  <div><h1><?= $titles[$workspaceView][0] ?></h1><?php if ($titles[$workspaceView][1]): ?><p><?= $titles[$workspaceView][1] ?></p><?php endif; ?></div>
+  <div><p class="eyebrow">Espace administrateur</p><h1><?= $titles[$workspaceView][0] ?></h1><?php if ($titles[$workspaceView][1]): ?><p><?= $titles[$workspaceView][1] ?></p><?php endif; ?></div>
   <?php if ($workspaceView === 'accounts'): ?>
     <form class="inline-search" method="get" role="search"><input type="hidden" name="view" value="accounts"><label><span class="sr-only">Chercher un compte</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Nom, téléphone, ville"></label><button class="button" type="submit">Chercher</button></form>
   <?php endif; ?>

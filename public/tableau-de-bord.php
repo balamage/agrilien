@@ -33,7 +33,7 @@ $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
 <?php if ($workspaceView === 'products'): ?>
-  <div class="page-head"><div><h1>Mes annonces</h1><p>Un prix à jour et un stock juste attirent plus d’acheteurs.</p></div><a class="button" href="publier.php"><?= icon('plus-circle') ?>Ajouter un produit</a></div>
+  <div class="page-head"><div><p class="eyebrow">Votre catalogue</p><h1>Mes <em>annonces.</em></h1><p>Un prix à jour et un stock juste attirent plus d’acheteurs.</p></div><a class="button" href="publier.php"><?= icon('plus-circle') ?>Ajouter un produit</a></div>
   <?php if (!$products): ?>
     <div class="empty"><img src="assets/images/recoltes/autres.svg" width="240" height="168" alt=""><div><h3>Votre étal est vide</h3><p>Publiez votre première récolte avec une photo, un prix et un lieu.</p><a class="button" href="publier.php">Ajouter un produit</a></div></div>
   <?php else: ?>
@@ -54,7 +54,7 @@ require __DIR__ . '/../templates/header.php';
   <?php endif; ?>
 
 <?php elseif ($isFarmer): ?>
-  <div class="page-head"><div><h1><?= e($user['name']) ?></h1><p><?= e($user['location']) ?><?php if ($user['verified_at']): ?> <span class="verified"><?= icon('seal-check') ?>Vérifié</span><?php endif; ?></p></div><a class="button" href="publier.php"><?= icon('plus-circle') ?>Ajouter un produit</a></div>
+  <div class="page-head"><div><p class="eyebrow">Votre espace Agrilien</p><h1>Bonjour, <em><?= e($user['name']) ?>.</em></h1><p>Suivez vos annonces et faites découvrir votre récolte.<?php if ($user['verified_at']): ?> <span class="verified"><?= icon('seal-check') ?>Vérifié</span><?php endif; ?></p></div><a class="button" href="publier.php"><?= icon('plus-circle') ?>Ajouter un produit</a></div>
   <dl class="stats">
     <div><dt>Annonces en ligne</dt><dd><?= count(array_filter($products, static fn (array $product): bool => $product['status'] === 'published' && (float) $product['quantity'] > 0)) ?></dd></div>
     <div><dt>Vues</dt><dd><?= array_sum(array_column($products, 'views')) ?></dd></div>
@@ -70,7 +70,7 @@ require __DIR__ . '/../templates/header.php';
   <?php endif; ?>
 
 <?php else: ?>
-  <div class="page-head"><div><h1>Que cherchez-vous ?</h1></div></div>
+  <div class="page-head"><div><p class="eyebrow">Votre espace Agrilien</p><h1>Bonjour, <em><?= e($user['name']) ?>.</em></h1><p>Suivez vos demandes et vos échanges avec les agriculteurs.</p></div></div>
   <form class="market-search panel" action="index.php#marche" method="get" role="search">
     <label><span>Produit</span><input type="search" name="q" placeholder="Haricots…"></label>
     <label><span>Ville ou territoire</span><select name="lieu"><option value="">Partout</option><?php foreach (TOWNS as $town): ?><option><?= e($town) ?></option><?php endforeach; ?></select></label>

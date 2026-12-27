@@ -67,8 +67,16 @@ $pageTitle = 'Créer un compte — Agrilien';
 require __DIR__ . '/../templates/header.php';
 ?>
 <section class="auth">
-  <div class="auth-form signup">
-    <h1>Créer un compte</h1>
+  <div class="wrap intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Une communauté qui grandit</p>
+    <h1>Le Kivu<br>cultive <em>l’avenir.</em></h1>
+    <p>Que vous cultiviez la terre ou que vous cherchiez ses meilleurs produits, votre place est ici.</p>
+    <p class="intro-note"><?= icon('handshake') ?>Producteurs et acheteurs, réunis.</p>
+  </div>
+  <div class="panel signup">
+    <h2>Rejoignez-nous</h2>
+    <p class="muted">Quelques informations et vous voilà au marché.</p>
     <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
     <form method="post" enctype="multipart/form-data" class="form">
       <?= csrf_field() ?>
@@ -92,8 +100,8 @@ require __DIR__ . '/../templates/header.php';
       <label><span>Mot de passe <small>8 caractères minimum</small></span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
       <button class="button" type="submit">Créer mon compte</button>
     </form>
-    <p>Déjà inscrit ? <a href="connexion.php">Se connecter</a></p>
+    <p class="auth-switch">Déjà membre ? <a href="connexion.php">Connectez-vous</a></p>
   </div>
-  <img class="auth-scene" src="assets/images/virunga.svg" alt="">
+  </div>
 </section>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

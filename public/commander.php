@@ -52,7 +52,7 @@ $pageTitle = 'Commander ' . $product['name'] . ' — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1>Commander</h1><p>L’agriculteur accepte ou refuse votre demande. Vous ne payez rien ici.</p></div></div>
+<div class="page-head"><div><p class="eyebrow">Votre commande</p><h1>Confirmer <em>ma commande.</em></h1><p>L’agriculteur accepte ou refuse votre demande. Vous ne payez rien ici.</p></div></div>
 <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
 <div class="split">
   <form method="post" class="form panel">

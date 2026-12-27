@@ -29,11 +29,13 @@ $reviews = $statement->fetchAll();
 $buyerMessage = 'Bonjour, je vous écris au sujet de votre annonce Agrilien : ' . $product['name'] . '.';
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="wrap detail">
+<section class="detail">
+  <div class="wrap">
   <a class="back" href="index.php#marche"><?= icon('arrow-left') ?>Retour au marché</a>
   <div class="detail-grid">
     <div class="detail-picture product-picture art-<?= category_art($product['category']) ?>"><?= product_picture($product, $product['name']) ?></div>
     <div class="detail-text">
+      <p class="eyebrow">Produit du Nord-Kivu</p>
       <h1><?= e($product['name']) ?></h1>
       <p class="detail-price"><strong><?= e(format_price($product['price'], $product['currency'])) ?></strong> par <?= e($product['unit']) ?></p>
       <ul class="facts">
@@ -73,6 +75,7 @@ require __DIR__ . '/../templates/header.php';
       <?php endforeach; ?>
       <?php if ($user && !$isOwnProduct && $user['role'] !== 'admin'): ?><a class="link report" href="signaler.php?id=<?= (int) $product['id'] ?>"><?= icon('flag') ?>Signaler cette annonce</a><?php endif; ?>
     </div>
+  </div>
   </div>
 </section>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

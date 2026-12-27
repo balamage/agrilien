@@ -37,9 +37,17 @@ $workspaceLayout = true;
 $submitLabel = 'Mettre en ligne';
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1>Ajouter un produit</h1><p>Votre annonce sera visible sur le marché dès que vous la validez.</p></div></div>
-<div class="panel narrow">
+<div class="intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Faites grandir votre marché</p>
+    <h1>Votre récolte<br>a sa <em>place.</em></h1>
+    <p>Décrivez votre produit. Dès que vous le validez, il est visible par les acheteurs du Nord-Kivu.</p>
+    <p class="intro-note"><?= icon('cat-tubercules') ?>Plus la fiche est précise, plus elle attire d’acheteurs.</p>
+  </div>
+<div class="panel">
+  <h2>Ajouter un produit</h2>
   <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
   <?php require __DIR__ . '/../templates/product-form.php'; ?>
+</div>
 </div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

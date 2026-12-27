@@ -53,7 +53,7 @@ $pageTitle = 'Messages — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1>Messages</h1></div></div>
+<div class="page-head"><div><p class="eyebrow">Votre espace Agrilien</p><h1>Vos <em>messages.</em></h1></div></div>
 <?php if (!$conversations && !$partner): ?>
   <div class="empty"><img src="assets/images/recoltes/autres.svg" width="240" height="168" alt=""><div><h3>Aucun message</h3><p><?= $user['role'] === 'farmer' ? 'Les acheteurs vous écrivent depuis vos annonces. Leurs questions arrivent ici.' : 'Ouvrez une annonce et écrivez à l’agriculteur pour poser une question ou négocier.' ?></p><?php if ($user['role'] === 'buyer'): ?><a class="button" href="index.php#marche">Voir le marché</a><?php endif; ?></div></div>
 <?php else: ?>

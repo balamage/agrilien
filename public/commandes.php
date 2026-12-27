@@ -129,7 +129,7 @@ $pageTitle = 'Commandes — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1><?= $isFarmer ? 'Demandes reçues' : 'Mes commandes' ?></h1><p><?= $isFarmer ? 'Quand vous acceptez, la quantité est retirée de votre stock.' : 'Confirmez la réception, puis donnez votre avis sur l’agriculteur.' ?></p></div></div>
+<div class="page-head"><div><p class="eyebrow">Suivi des transactions</p><h1>Mes <em><?= $isFarmer ? 'demandes.' : 'commandes.' ?></em></h1><p><?= $isFarmer ? 'Quand vous acceptez, la quantité est retirée de votre stock.' : 'Confirmez la réception, puis donnez votre avis sur l’agriculteur.' ?></p></div></div>
 <?php if ($orders): ?>
   <div class="orders"><?php foreach ($orders as $order) { require __DIR__ . '/../templates/order-card.php'; } ?></div>
 <?php else: ?>

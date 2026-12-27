@@ -30,9 +30,16 @@ $pageTitle = 'Connexion — Agrilien';
 require __DIR__ . '/../templates/header.php';
 ?>
 <section class="auth">
-  <div class="auth-form">
-    <h1>Connexion</h1>
-    <p>Retrouvez vos annonces, vos commandes et vos messages.</p>
+  <div class="wrap intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Bienvenue au Kivu</p>
+    <h1>Le marché<br>est à <em>vous.</em></h1>
+    <p>Retrouvez votre espace et continuez à faire grandir les liens entre nos champs et nos marchés.</p>
+    <p class="intro-note"><?= icon('cat-tubercules') ?>Cultivons les liens, ensemble.</p>
+  </div>
+  <div class="panel">
+    <h2>Heureux de vous revoir</h2>
+    <p class="muted">Connectez-vous à votre compte Agrilien.</p>
     <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
     <form method="post" class="form">
       <?= csrf_field() ?>
@@ -40,8 +47,8 @@ require __DIR__ . '/../templates/header.php';
       <label><span>Mot de passe</span><input type="password" name="password" autocomplete="current-password" required></label>
       <button class="button" type="submit">Se connecter</button>
     </form>
-    <p>Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
+    <p class="auth-switch">Pas encore de compte ? <a href="inscription.php">Rejoignez Agrilien</a></p>
   </div>
-  <img class="auth-scene" src="assets/images/virunga.svg" alt="">
+  </div>
 </section>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

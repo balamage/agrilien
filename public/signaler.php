@@ -49,8 +49,15 @@ $pageTitle = 'Signaler une annonce — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1>Signaler une annonce</h1><p><?= e($product['name']) ?></p></div></div>
-<div class="panel narrow">
+<div class="intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Aidez à garder le marché sûr</p>
+    <h1>Votre confiance<br>compte <em>ici.</em></h1>
+    <p>Notre équipe examinera votre signalement. Un motif précis nous aide à agir plus rapidement.</p>
+    <p class="intro-note"><?= icon('flag') ?>Annonce : <?= e($product['name']) ?></p>
+  </div>
+<div class="panel">
+  <h2>Signaler une annonce</h2>
   <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
   <form method="post" class="form">
     <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
@@ -58,5 +65,6 @@ require __DIR__ . '/../templates/header.php';
     <label><span>Détails <small>facultatif</small></span><textarea name="details" rows="4" maxlength="1000"><?= e(is_string($_POST['details'] ?? null) ? $_POST['details'] : '') ?></textarea></label>
     <button class="button" type="submit">Envoyer le signalement</button>
   </form>
+</div>
 </div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

@@ -74,7 +74,7 @@ $workspaceLayout = true;
 $submitLabel = 'Enregistrer';
 require __DIR__ . '/../templates/header.php';
 ?>
-<div class="page-head"><div><h1><?= e($product['name']) ?></h1><p><?= badge($product['status'], product_status_label($product['status'])) ?></p></div></div>
+<div class="page-head"><div><p class="eyebrow">Gardez votre annonce à jour</p><h1><?= e($product['name']) ?></h1><p><?= badge($product['status'], product_status_label($product['status'])) ?></p></div></div>
 <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
 <div class="split">
   <div class="panel"><?php require __DIR__ . '/../templates/product-form.php'; ?></div>

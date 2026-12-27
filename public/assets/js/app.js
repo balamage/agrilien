@@ -142,13 +142,16 @@ if (thread) {
   }, 10000);
 }
 
-const signForm = document.querySelector('[data-sign-form]');
-if (signForm) {
-  const price = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
-  signForm.addEventListener('input', () => {
-    const { produit, prix, unite } = signForm.elements;
-    document.querySelector('[data-sign-name]').textContent = produit.value.trim() || 'Votre produit';
-    document.querySelector('[data-sign-price]').textContent = `${price.format(Math.max(0, Number(prix.value) || 0))} FC`;
-    document.querySelector('[data-sign-unit]').textContent = unite.value;
-  });
+const clock = document.querySelector('[data-clock]');
+if (clock) {
+  const zone = { timeZone: 'Africa/Kinshasa' };
+  const date = new Intl.DateTimeFormat('fr-CD', { ...zone, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  const time = new Intl.DateTimeFormat('fr-CD', { ...zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const tick = () => {
+    const now = new Date();
+    clock.firstElementChild.textContent = date.format(now);
+    clock.lastElementChild.textContent = time.format(now);
+  };
+  tick();
+  window.setInterval(tick, 1000);
 }
