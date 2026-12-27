@@ -51,7 +51,7 @@ require __DIR__ . '/../templates/site-header.php';
       <form class="hero-search" action="index.php#marche" method="get" role="search" aria-label="Chercher une récolte">
         <label><span>Produit</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Haricots…"></label>
         <label><span>Ville ou territoire</span><select name="lieu"><option value="">Partout</option><?php foreach (TOWNS as $item): ?><option <?= $town === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
-        <button class="button" type="submit"><?= icon('search') ?>Chercher</button>
+        <button class="button" type="submit"><?= icon('magnifying-glass') ?>Chercher</button>
       </form>
     </div>
     <div class="chukudu">
@@ -71,7 +71,7 @@ require __DIR__ . '/../templates/site-header.php';
         <legend class="sr-only">Catégorie</legend>
         <label class="category"><input type="radio" name="categorie" value="" <?= $category === '' ? 'checked' : '' ?>><span>Toutes les récoltes</span></label>
         <?php foreach (PRODUCT_CATEGORIES as $item): ?>
-          <label class="category"><input type="radio" name="categorie" value="<?= e($item) ?>" <?= $category === $item ? 'checked' : '' ?>><span><img src="assets/images/recoltes/<?= category_art($item) ?>.svg" width="56" height="39" alt=""><?= e($item) ?></span></label>
+          <label class="category"><input type="radio" name="categorie" value="<?= e($item) ?>" <?= $category === $item ? 'checked' : '' ?>><span><?= icon('cat-' . category_art($item)) ?><?= e($item) ?></span></label>
         <?php endforeach; ?>
       </fieldset>
       <div class="market-search">

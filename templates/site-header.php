@@ -9,10 +9,10 @@ $unreadNotifications = $visitor ? unread_notifications((int) $visitor['id']) : 0
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b57b4">
+  <meta name="theme-color" content="#0d3b26">
   <meta name="description" content="<?= e($pageDescription) ?>">
   <title><?= e($pageTitle) ?></title>
-  <link rel="preload" href="assets/fonts/sansita-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
@@ -20,7 +20,7 @@ $unreadNotifications = $visitor ? unread_notifications((int) $visitor['id']) : 0
 <header class="site-header">
   <div class="wrap site-bar">
     <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="56" height="56" alt="Agrilien, accueil"></a>
-    <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><?= icon('menu') ?></button>
+    <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><?= icon('list') ?></button>
     <nav class="main-nav" id="site-nav" aria-label="Navigation principale">
       <a href="index.php#marche">Le marché</a>
       <a href="index.php#commande">Comment commander</a>

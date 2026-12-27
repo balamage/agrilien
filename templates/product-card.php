@@ -6,11 +6,11 @@
   <div class="product-text">
     <h3><a href="<?= $productUrl ?>"><?= e($product['name']) ?></a></h3>
     <p class="product-price"><strong><?= e(format_price($product['price'])) ?></strong> / <?= e($product['unit']) ?></p>
-    <p class="product-from"><?= icon('map-pin') ?><span><?= e($product['location']) ?>, chez <?= e($product['farmer_name']) ?><?php if ($product['verified_at']): ?> <span class="verified"><?= icon('check') ?>Vérifié</span><?php endif; ?></span></p>
+    <p class="product-from"><?= icon('map-pin') ?><span><?= e($product['location']) ?>, chez <?= e($product['farmer_name']) ?><?php if ($product['verified_at']): ?> <span class="verified"><?= icon('seal-check') ?>Vérifié</span><?php endif; ?></span></p>
     <p class="product-stock"><?= e(format_quantity($product['quantity'])) ?> <?= e(unit_label($product['unit'], (float) $product['quantity'])) ?> en stock</p>
     <p class="product-actions">
       <a class="button" href="<?= $productUrl ?>">Voir l’annonce</a>
-      <a class="link" href="<?= e(whatsapp_link($product['farmer_phone'], 'Bonjour, je vous écris au sujet de votre annonce Agrilien : ' . $product['name'] . '.')) ?>" target="_blank" rel="noopener noreferrer"><?= icon('message') ?>WhatsApp</a>
+      <a class="link" href="<?= e(whatsapp_link($product['farmer_phone'], 'Bonjour, je vous écris au sujet de votre annonce Agrilien : ' . $product['name'] . '.')) ?>" target="_blank" rel="noopener noreferrer"><?= icon('whatsapp-logo') ?>WhatsApp</a>
     </p>
   </div>
 </article>
