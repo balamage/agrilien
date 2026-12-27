@@ -447,6 +447,7 @@ code { padding: 4px 8px; border-radius: 6px; background: var(--mist); overflow-w
   .listing { flex-wrap: wrap; }
   .listing .thumb.product-picture, .order .thumb.product-picture { width: 84px; height: 84px; }
   .listing > .listing-text { flex: 1 1 60%; }
+  .listing > .actions { flex-shrink: 1; }
   .listing > .button, .listing-stats { flex: 1; margin: 0; }
   .order { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }
   .order .actions .button { flex: 1; }
