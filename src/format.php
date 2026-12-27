@@ -16,8 +16,12 @@ function whatsapp_link(string $phone, string $message = ''): string
     return 'https://wa.me/' . $digits . ($message === '' ? '' : '?text=' . rawurlencode($message));
 }
 
-function format_price(string|float|int $price): string
+function format_price(string|float|int $price, string $currency = 'CDF'): string
 {
+    if ($currency === 'USD') {
+        return number_format((float) $price, fmod((float) $price, 1.0) === 0.0 ? 0 : 2, ',', ' ') . ' $';
+    }
+
     return number_format((float) $price, 0, ',', ' ') . ' FC';
 }
 
@@ -26,25 +30,13 @@ function format_quantity(string|float|int $quantity): string
     return rtrim(rtrim(number_format((float) $quantity, 2, ',', ' '), '0'), ',');
 }
 
-function product_icon(string $category): string
-{
-    return match ($category) {
-        'Fruits & légumes' => '🥑',
-        'Céréales & légumineuses' => '🌾',
-        'Tubercules' => '🥔',
-        'Élevage' => '🐐',
-        'Café & cacao' => '☕',
-        default => '🌱',
-    };
-}
-
 function order_status_label(string $status): string
 {
     return match ($status) {
         'pending' => 'En attente',
-        'accepted' => 'Acceptée',
+        'accepted' => 'Confirmée',
         'rejected' => 'Refusée',
-        'completed' => 'Terminée',
+        'completed' => 'Livrée',
         'cancelled' => 'Annulée',
         default => 'Inconnue',
     };
@@ -53,10 +45,12 @@ function order_status_label(string $status): string
 function product_status_label(string $status): string
 {
     return match ($status) {
-        'pending' => 'En attente',
-        'published' => 'Publié',
-        'paused' => 'En pause',
+        'pending' => 'À revoir',
+        'published' => 'En ligne',
+        'paused' => 'Indisponible',
+        'sold' => 'Vendu',
         'rejected' => 'Refusé',
+        'deleted' => 'Supprimé',
         default => 'Inconnu',
     };
 }
@@ -65,23 +59,4 @@ function product_status_label(string $status): string
 function unit_label(string $unit, float $quantity): string
 {
     return $quantity < 2 || $unit === 'kg' ? $unit : preg_replace('/^\p{L}+/u', '$0s', $unit);
-}
-
-/** File name and colour class of the drawing for a category. */
-function category_art(string $category): string
-{
-    return match ($category) {
-        'Fruits & légumes' => 'fruits',
-        'Céréales & légumineuses' => 'cereales',
-        'Tubercules' => 'tubercules',
-        'Élevage' => 'elevage',
-        'Café & cacao' => 'cafe',
-        default => 'autres',
-    };
-}
-
-/** An icon from public/assets/images/icons.svg (Phosphor). Categories are named cat- plus category_art(). */
-function icon(string $name): string
-{
-    return '<svg class="icon" aria-hidden="true"><use href="assets/images/icons.svg#' . $name . '"/></svg>';
 }

@@ -10,7 +10,10 @@ function require_login(): array
 {
     $user = current_user();
     if (!$user) {
-        flash('error', 'Connectez-vous pour accéder à cette page.');
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            $_SESSION['after_login'] = basename($_SERVER['SCRIPT_NAME']) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']);
+        }
+        flash('info', 'Connectez-vous ou créez un compte pour continuer.');
         redirect('connexion.php');
     }
 
@@ -30,8 +33,7 @@ function require_role(string $role): array
 {
     $user = require_login();
     if ($user['role'] !== $role) {
-        http_response_code(403);
-        exit('Accès refusé.');
+        abort(403, 'Cette page n’est pas ouverte à votre type de compte.');
     }
 
     return $user;
@@ -69,7 +71,6 @@ function verify_csrf(): void
 {
     $token = $_POST['csrf_token'] ?? '';
     if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
-        http_response_code(419);
-        exit('Votre session a expiré. Veuillez réessayer.');
+        abort(419, 'Votre session a expiré. Rechargez la page et réessayez.');
     }
 }
