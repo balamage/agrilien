@@ -48,13 +48,13 @@ check 'a photo is required' "$(post farmer publier.php "${product[@]}" name=Sans
 check 'others cannot edit a listing' "$(get other "modifier-produit.php?id=$P")" 'pas dans votre espace'
 check 'search ignores plurals and word order' "$(get guest 'index.php?q=tests+produits&lieu=Masisi')" "produit.php?id=$P"
 check 'price range uses the currency' "$(get guest 'index.php?q=Produit&prix_min=50&prix_max=150&devise=USD')" "produit.php?id=$P"
-check 'price range excludes the other currency' "$(get guest 'index.php?q=Produit&prix_min=50&prix_max=150&devise=CDF')" 'Rien au marché'
+check 'price range excludes the other currency' "$(get guest 'index.php?q=Produit&prix_min=50&prix_max=150&devise=CDF')" 'Aucun résultat trouvé'
 curl -s -b "$W/late" -c "$W/late" -o /dev/null "$B/commander.php?id=$P"
 check 'sign-in returns to the order' "$(post late connexion.php login=900000005 password=smoketest1)" 'Envoyer la commande'
 sql "INSERT INTO products (user_id,name,category,description,price,unit,quantity,location,status,created_at) SELECT user_id,CONCAT('Lot ',seq),'Tubercules','test',seq,'sac de 50 kg',2,'Beni','published','2020-01-01' FROM products JOIN seq_1_to_12 WHERE id=$P"
-check 'filters combine' "$(get guest 'index.php?q=Lot&categorie=Tubercules&lieu=Beni')" '12 annonces en ligne'
-check 'filters exclude' "$(get guest 'index.php?q=Lot&categorie=Tubercules&lieu=Goma')" 'Rien au marché'
-check 'older products have a page' "$(get guest 'index.php?q=Lot&page=2')" 'Page 2 sur 2'
+check 'filters combine' "$(get guest 'index.php?q=Lot&categorie=Tubercules&lieu=Beni')" '<strong>12</strong> produits disponibles'
+check 'filters exclude' "$(get guest 'index.php?q=Lot&categorie=Tubercules&lieu=Goma')" 'Aucun résultat trouvé'
+check 'older products have a page' "$(get guest 'index.php?page=2')" 'Page 2 sur 2'
 check 'cheapest first' "$(get guest 'index.php?q=Lot&tri=prix' | grep -o '>Lot [0-9]*<' | head -1)" '>Lot 1<'
 check 'units are plural' "$(get guest 'index.php?q=Lot')" '2 sacs de 50 kg'
 post buyer "commander.php?id=$P" "product_id=$P" quantity=4 phone=+243900000002 delivery_location=Goma >/dev/null
