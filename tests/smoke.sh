@@ -44,6 +44,11 @@ check 'pending product is hidden' "$(get guest "produit.php?id=$P")" 'plus dispo
 post admin 'admin.php?view=approvals' action=publish "product_id=$P" >/dev/null
 check 'approved product is public' "$(get guest "produit.php?id=$P")" 'Produit test'
 check 'search finds it' "$(get guest 'index.php?q=Produit+test')" "produit.php?id=$P"
+sql "INSERT INTO products (user_id,name,category,description,price,unit,quantity,location,status,created_at) SELECT user_id,CONCAT('Lot ',seq),'Tubercules','test',1,'sac de 50 kg',2,'Beni','published','2020-01-01' FROM products JOIN seq_1_to_12 WHERE id=$P"
+check 'filters combine' "$(get guest 'index.php?q=Lot&categorie=Tubercules&lieu=Beni')" '12 annonces en ligne'
+check 'filters exclude' "$(get guest 'index.php?q=Lot&categorie=Tubercules&lieu=Goma')" 'Rien au marché'
+check 'older products have a page' "$(get guest 'index.php?q=Lot&page=2')" 'Page 2 sur 2'
+check 'units are plural' "$(get guest 'index.php?q=Lot')" '2 sacs de 50 kg'
 post buyer "commander.php?id=$P" "product_id=$P" quantity=4 phone=+243900000002 delivery_location=Goma >/dev/null
 O=$(sql "SELECT id FROM orders WHERE product_id=$P")
 check 'farmer is notified' "$(get farmer notifications.php)" 'Nouvelle commande'

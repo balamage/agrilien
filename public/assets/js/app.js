@@ -52,11 +52,6 @@ if (marketSearchForm && marketResults && marketSearchStatus) {
       }
 
       marketResults.innerHTML = nextResults.innerHTML;
-      const nextCategories = page.querySelector('.category-strip');
-      const currentCategories = document.querySelector('.category-strip');
-      if (nextCategories && currentCategories) {
-        currentCategories.replaceWith(nextCategories.cloneNode(true));
-      }
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
       marketSearchStatus.hidden = true;
       marketSearchStatus.textContent = '';
@@ -160,5 +155,16 @@ if (workspaceShell && sidebarToggle) {
   sidebarClose.addEventListener('click', () => setSidebarOpen(false));
   workspaceShell.querySelectorAll('.workspace-nav-link').forEach((link) => {
     link.addEventListener('click', () => setSidebarOpen(false));
+  });
+}
+
+const signForm = document.querySelector('[data-sign-form]');
+if (signForm) {
+  const price = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+  signForm.addEventListener('input', () => {
+    const { produit, prix, unite } = signForm.elements;
+    document.querySelector('[data-sign-name]').textContent = produit.value.trim() || 'Votre produit';
+    document.querySelector('[data-sign-price]').textContent = `${price.format(Math.max(0, Number(prix.value) || 0))} FC`;
+    document.querySelector('[data-sign-unit]').textContent = unite.value;
   });
 }

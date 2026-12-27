@@ -13,8 +13,3 @@ const REPORT_REASONS = [
     'fraud' => 'Suspicion de fraude',
     'other' => 'Autre problème',
 ];
-
-function product_count(): int
-{
-    return (int) db()->query("SELECT COUNT(*) FROM products p JOIN users u ON u.id = p.user_id WHERE p.status = 'published' AND u.status = 'active' AND p.quantity > 0")->fetchColumn();
-}
