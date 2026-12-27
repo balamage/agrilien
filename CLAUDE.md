@@ -18,6 +18,9 @@ docker compose down        # keeps the data; add -v to wipe it and re-import the
 docker compose exec db mariadb -uroot agrilien
 docker compose exec -T db mariadb --default-character-set=utf8mb4 -uroot < database/schema.sql
 
+# Optional sample listings (development only)
+docker compose exec -T db mariadb -uroot < database/demo.sql
+
 # Syntax check
 find public src templates -name '*.php' -print0 | xargs -0 -n1 -P8 php -l
 
@@ -46,9 +49,9 @@ Each `public/*.php` file is a page and its own controller, always in this order:
 2. Handle POST: `verify_csrf()`, validate, write, `flash()`, `redirect()`. On a validation error, fall through and re-render with `$error` and `$values`.
 3. Query data, set `$pageTitle`, include `header.php`, output HTML, include `footer.php`.
 
-**Two layouts, one header.** Setting `$workspaceLayout = true` before including `header.php` gives the logged-in sidebar layout; otherwise the public layout is used. The sidebar menus for each role are defined in `header.php`. `admin.php` and `tableau-de-bord.php` hold several screens selected by `?view=`, and each checks the value against its own whitelist. A new view needs both the whitelist and the `header.php` menu entry.
+**Two layouts, one header.** Setting `$workspaceLayout = true` before including `header.php` gives the logged-in sidebar layout; otherwise the public layout is used. The landing page (`index.php`) uses the new design instead: `site-header.php`, `site-footer.php` and `site.css`, described in `DESIGN.md`. The sidebar menus for each role are defined in `header.php`. `admin.php` and `tableau-de-bord.php` hold several screens selected by `?view=`, and each checks the value against its own whitelist. A new view needs both the whitelist and the `header.php` menu entry.
 
-**Market search.** `app.js` fetches `index.php` again and swaps in `[data-market-results]` and `.category-strip` from the returned HTML. There is no JSON API, so keep those hooks when editing the page.
+**Market search.** `app.js` fetches `index.php` again and swaps in `[data-market-results]` from the returned HTML. There is no JSON API, so keep that hook when editing the page.
 
 **Product lifecycle** (`products.status`): `pending` → `published` or `rejected` by the admin. The farmer can toggle `published` and `paused`. Editing a `rejected` product sends it back to `pending`; editing a published one does not trigger review again. The admin "delete" action sets `rejected` and removes the image, because deleting the row would cascade to its orders. A product is publicly visible only if it is `published`, its farmer is `active` and `quantity > 0`; that condition is repeated in several queries.
 
@@ -62,7 +65,7 @@ Each `public/*.php` file is a page and its own controller, always in this order:
 - Emulated prepares are off, so a named placeholder cannot be used twice in one query (see the three login parameters in `connexion.php`).
 - `$_SESSION['user']` is a snapshot taken at login. `require_login()` rechecks only `status`, so code that changes a profile must also update the session, as `parametres.php` does.
 - Phones are stored as `+243` plus 9 digits, while forms submit only the 9 digits. For self-registered users `username` is the phone number, so the two must change together.
-- Categories, units, towns and report reasons live in `src/catalog.php`. Report reasons must also match the SQL enum, and a new category needs an icon in `product_icon()`.
+- Categories, units, towns and report reasons live in `src/catalog.php`. Report reasons must also match the SQL enum, and a new category needs an icon in `product_icon()` and a drawing in `category_art()`.
 - Store and delete uploads through the `store_*_image()` and `delete_*_image()` helpers. If the database write fails, delete the new file.
 - `database_backup_path()` uses `AGRILIEN_BACKUP_DIR` if set, else `storage/backups`. It must stay outside `public/`.
 - Uncaught exceptions are logged and shown as a generic French message by the handler in `bootstrap.php`. Rethrow unexpected errors; never display `getMessage()` from a `PDOException`.
