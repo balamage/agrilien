@@ -19,34 +19,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         session_regenerate_id(true);
         unset($user['password']);
         $_SESSION['user'] = $user;
-        redirect($user['role'] === 'admin' ? 'admin.php' : 'tableau-de-bord.php');
+        $next = $_SESSION['after_login'] ?? ($user['role'] === 'admin' ? 'admin.php' : 'tableau-de-bord.php');
+        unset($_SESSION['after_login']);
+        redirect($next);
     }
-    $error = 'Adresse e-mail ou mot de passe incorrect.';
+    $error = 'Identifiant ou mot de passe incorrect.';
 }
 
 $pageTitle = 'Connexion — Agrilien';
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="auth-section">
-  <div class="container auth-layout">
-    <div class="auth-aside">
-      <span class="eyebrow"><span class="eyebrow-line"></span> BIENVENUE AU KIVU</span>
-      <h1>Le marché<br>est à <em>vous.</em></h1>
-      <p>Retrouvez votre espace et continuez à faire grandir les liens entre nos champs et nos marchés.</p>
-      <div class="auth-aside-note">🌱 &nbsp;Cultivons les liens, ensemble.</div>
-    </div>
-    <div class="auth-card">
-      <span class="auth-card-icon">✳</span>
-      <h2>Heureux de vous revoir.</h2><p>Connectez-vous à votre compte Agrilien.</p>
-      <?php if ($error): ?><div class="form-error"><?= e($error) ?></div><?php endif; ?>
-      <form method="post" class="form-stack">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <label>Identifiant, téléphone ou e-mail<input type="text" name="login" value="<?= e($login) ?>" placeholder="admin ou +243..." autocomplete="username" required></label>
-        <label>Mot de passe<input type="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required></label>
-        <button class="button button-dark button-full" type="submit">Se connecter <span>↗</span></button>
-      </form>
-      <div class="auth-switch">Pas encore de compte ? <a href="inscription.php">Rejoignez Agrilien ↗</a></div>
-    </div>
+<section class="auth">
+  <div class="auth-form">
+    <h1>Connexion</h1>
+    <p>Retrouvez vos annonces, vos commandes et vos messages.</p>
+    <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
+    <form method="post" class="form">
+      <?= csrf_field() ?>
+      <label><span>Téléphone ou e-mail</span><input name="login" value="<?= e($login) ?>" placeholder="991234567" autocomplete="username" required></label>
+      <label><span>Mot de passe</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="button" type="submit">Se connecter</button>
+    </form>
+    <p>Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
   </div>
+  <img class="auth-scene" src="assets/images/virunga.svg" alt="">
 </section>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

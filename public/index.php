@@ -5,49 +5,61 @@ const PRODUCTS_PER_PAGE = 11; // the first card is two columns wide, so 11 fills
 
 $input = static fn (string $name): string => is_string($_GET[$name] ?? null) ? trim($_GET[$name]) : '';
 $search = $input('q');
-$category = in_array($input('categorie'), PRODUCT_CATEGORIES, true) ? $input('categorie') : '';
+$category = isset(product_categories()[$input('categorie')]) ? $input('categorie') : '';
 $town = in_array($input('lieu'), TOWNS, true) ? $input('lieu') : '';
+$currency = isset(CURRENCIES[$input('devise')]) ? $input('devise') : 'CDF';
+$minPrice = is_numeric($input('prix_min')) ? $input('prix_min') : '';
+$maxPrice = is_numeric($input('prix_max')) ? $input('prix_max') : '';
+$hasPriceRange = $minPrice !== '' || $maxPrice !== '';
+// francs and dollars are listed one after the other, because the app knows no exchange rate
+$sorts = ['' => ['Plus récentes', 'p.created_at DESC'], 'prix' => ['Prix croissant', 'p.currency, p.price'], 'prix_desc' => ['Prix décroissant', 'p.currency, p.price DESC']];
+$sort = isset($sorts[$input('tri')]) ? $input('tri') : '';
 $page = max(1, (int) $input('page'));
 
 $onSale = "FROM products p JOIN users u ON u.id = p.user_id WHERE p.status = 'published' AND u.status = 'active' AND p.quantity > 0";
 $columns = 'SELECT p.*, u.name AS farmer_name, u.phone AS farmer_phone, u.verified_at ';
 $where = $onSale;
 $params = [];
-if ($search !== '') {
-    $where .= ' AND p.name LIKE :search';
-    $params['search'] = '%' . $search . '%';
+// each word must match, without its plural: « haricots » finds « Haricot rouge »
+foreach (preg_split('/\s+/u', mb_substr($search, 0, 100, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY) as $i => $word) {
+    $where .= " AND CONCAT_WS(' ', p.name, p.category) LIKE :word{$i}";
+    $params["word{$i}"] = '%' . addcslashes(mb_strlen($word, 'UTF-8') > 3 ? rtrim($word, 'sSxX') : $word, '%_\\') . '%';
 }
 if ($category !== '') {
     $where .= ' AND p.category = :category';
     $params['category'] = $category;
 }
 if ($town !== '') {
-    $where .= ' AND p.location LIKE :town';
-    $params['town'] = '%' . $town . '%';
+    $where .= ' AND p.location = :town';
+    $params['town'] = $town;
+}
+if ($hasPriceRange) {
+    $where .= ' AND p.currency = :currency AND p.price BETWEEN :min_price AND :max_price';
+    $params += ['currency' => $currency, 'min_price' => $minPrice === '' ? 0 : $minPrice, 'max_price' => $maxPrice === '' ? 9999999999 : $maxPrice];
 }
 $statement = db()->prepare('SELECT COUNT(*) ' . $where);
 $statement->execute($params);
 $total = (int) $statement->fetchColumn();
 $pages = max(1, (int) ceil($total / PRODUCTS_PER_PAGE));
 $page = min($page, $pages);
-$statement = db()->prepare($columns . $where . ' ORDER BY p.created_at DESC, p.id DESC LIMIT ' . PRODUCTS_PER_PAGE . ' OFFSET ' . ($page - 1) * PRODUCTS_PER_PAGE);
+$statement = db()->prepare($columns . $where . ' ORDER BY ' . $sorts[$sort][1] . ', p.id DESC LIMIT ' . PRODUCTS_PER_PAGE . ' OFFSET ' . ($page - 1) * PRODUCTS_PER_PAGE);
 $statement->execute($params);
 $products = $statement->fetchAll();
 $loaded = db()->query($columns . $onSale . ' ORDER BY p.created_at DESC, p.id DESC LIMIT 3')->fetchAll();
 
-$filters = array_filter(['q' => $search, 'categorie' => $category, 'lieu' => $town]);
+$filters = array_filter(['q' => $search, 'categorie' => $category, 'lieu' => $town, 'tri' => $sort, 'prix_min' => $minPrice, 'prix_max' => $maxPrice, 'devise' => $hasPriceRange ? $currency : ''], static fn (string $value): bool => $value !== '');
 $pageUrl = static fn (int $number): string => 'index.php?' . http_build_query($filters + ['page' => $number]) . '#marche';
 
 $pageTitle = 'Agrilien, le marché agricole du Nord-Kivu';
-$pageDescription = 'Achetez les récoltes du Nord-Kivu directement aux agriculteurs : prix, stock et contact WhatsApp sur chaque annonce.';
-require __DIR__ . '/../templates/site-header.php';
+$pageDescription = 'Achetez les récoltes du Nord-Kivu directement aux agriculteurs : prix, stock et lieu sur chaque annonce.';
+require __DIR__ . '/../templates/header.php';
 ?>
 <section class="hero">
   <img class="hero-scene" src="assets/images/virunga.svg" width="1600" height="900" alt="" fetchpriority="high">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>Achetez la récolte à ceux qui la cultivent</h1>
-      <p>Les agriculteurs du Nord-Kivu affichent leur prix et leur stock. Vous commandez ici, ou vous leur écrivez sur WhatsApp.</p>
+      <p>Les agriculteurs du Nord-Kivu affichent leur prix et leur stock. Vous commandez et vous discutez directement avec eux, sans intermédiaire.</p>
       <form class="hero-search" action="index.php#marche" method="get" role="search" aria-label="Chercher une récolte">
         <label><span>Produit</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Haricots…"></label>
         <label><span>Ville ou territoire</span><select name="lieu"><option value="">Partout</option><?php foreach (TOWNS as $item): ?><option <?= $town === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
@@ -57,7 +69,7 @@ require __DIR__ . '/../templates/site-header.php';
     <div class="chukudu">
       <img src="assets/images/chukudu.svg" width="900" height="640" alt="Un chukudu, la grande trottinette en bois de Goma, chargé de sacs et de bananes plantains">
       <?php foreach ($loaded as $item): ?>
-        <a class="sign" href="produit.php?id=<?= (int) $item['id'] ?>"><span><?= e($item['name']) ?></span><strong><?= e(format_price($item['price'])) ?></strong><span>par <?= e($item['unit']) ?></span></a>
+        <a class="sign" href="produit.php?id=<?= (int) $item['id'] ?>"><span><?= e($item['name']) ?></span><strong><?= e(format_price($item['price'], $item['currency'])) ?></strong><span>par <?= e($item['unit']) ?></span></a>
       <?php endforeach; ?>
     </div>
   </div>
@@ -70,15 +82,24 @@ require __DIR__ . '/../templates/site-header.php';
       <fieldset class="categories">
         <legend class="sr-only">Catégorie</legend>
         <label class="category"><input type="radio" name="categorie" value="" <?= $category === '' ? 'checked' : '' ?>><span>Toutes les récoltes</span></label>
-        <?php foreach (PRODUCT_CATEGORIES as $item): ?>
-          <label class="category"><input type="radio" name="categorie" value="<?= e($item) ?>" <?= $category === $item ? 'checked' : '' ?>><span><?= icon('cat-' . category_art($item)) ?><?= e($item) ?></span></label>
+        <?php foreach (product_categories() as $item => $art): ?>
+          <label class="category"><input type="radio" name="categorie" value="<?= e($item) ?>" <?= $category === $item ? 'checked' : '' ?>><span><?= icon('cat-' . $art) ?><?= e($item) ?></span></label>
         <?php endforeach; ?>
       </fieldset>
       <div class="market-search">
         <label><span>Produit</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Haricots…" autocomplete="off"></label>
         <label><span>Ville ou territoire</span><select name="lieu"><option value="">Partout</option><?php foreach (TOWNS as $item): ?><option <?= $town === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
+        <label><span>Trier par</span><select name="tri"><?php foreach ($sorts as $value => [$label]): ?><option value="<?= $value ?>" <?= $sort === $value ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select></label>
         <button class="button button-dark" type="submit">Filtrer</button>
       </div>
+      <details class="price-range" <?= $hasPriceRange ? 'open' : '' ?>>
+        <summary>Fourchette de prix</summary>
+        <div>
+          <label><span>Minimum</span><input type="number" name="prix_min" min="0" step="any" value="<?= e($minPrice) ?>" inputmode="decimal"></label>
+          <label><span>Maximum</span><input type="number" name="prix_max" min="0" step="any" value="<?= e($maxPrice) ?>" inputmode="decimal"></label>
+          <label><span>Monnaie</span><select name="devise"><?php foreach (CURRENCIES as $value => $label): ?><option value="<?= $value ?>" <?= $currency === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
+        </div>
+      </details>
     </form>
     <p class="market-status" data-market-status role="status" hidden></p>
     <div data-market-results aria-busy="false">
@@ -107,10 +128,10 @@ require __DIR__ . '/../templates/site-header.php';
     <h2>Une commande, trois étapes</h2>
     <ol class="milestones">
       <li><span class="milestone" aria-hidden="true">1</span><h3>Vous commandez</h3><p>Indiquez la quantité sur l’annonce. Le total se calcule au prix fixé par l’agriculteur.</p></li>
-      <li><span class="milestone" aria-hidden="true">2</span><h3>L’agriculteur répond</h3><p>Il accepte ou il refuse. S’il accepte, la quantité est retirée de son stock et vous recevez une notification.</p></li>
-      <li><span class="milestone" aria-hidden="true">3</span><h3>Vous vous arrangez</h3><p>Le paiement et la livraison se décident entre vous, sur WhatsApp. À la réception, vous confirmez et vous donnez une note.</p></li>
+      <li><span class="milestone" aria-hidden="true">2</span><h3>L’agriculteur répond</h3><p>Il accepte ou il refuse. S’il accepte, votre commande est confirmée et la quantité est retirée de son stock.</p></li>
+      <li><span class="milestone" aria-hidden="true">3</span><h3>Vous vous arrangez</h3><p>Vous payez en espèces à la livraison ou par mobile money, selon votre accord. À la réception, vous confirmez et vous donnez une note.</p></li>
     </ol>
-    <p class="plain">Agrilien n’encaisse rien et ne livre pas. Notre équipe relit chaque annonce avant sa mise en ligne.</p>
+    <p class="plain">Agrilien n’encaisse rien et ne livre pas. Une annonce vous paraît fausse ? Signalez-la, notre équipe l’examine.</p>
   </div>
 </section>
 
@@ -126,7 +147,7 @@ require __DIR__ . '/../templates/site-header.php';
         <label><span>Unité</span><select id="unite"><?php foreach (PRODUCT_UNITS as $unit): ?><option><?= e($unit) ?></option><?php endforeach; ?></select></label>
         <button class="button wide" type="submit">Créer mon compte agriculteur</button>
       </form>
-      <p class="note">Il vous faut un numéro congolais (+243). Vous publierez l’annonce complète une fois inscrit.</p>
+      <p class="note">Il vous faut un numéro congolais (+243). Votre annonce est en ligne dès que vous la publiez.</p>
     </div>
     <div class="big-sign">
       <span class="big-sign-name" data-sign-name>Haricots rouges</span>
@@ -135,4 +156,4 @@ require __DIR__ . '/../templates/site-header.php';
     </div>
   </div>
 </section>
-<?php require __DIR__ . '/../templates/site-footer.php'; ?>
+<?php require __DIR__ . '/../templates/footer.php'; ?>

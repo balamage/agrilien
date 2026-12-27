@@ -1,13 +1,24 @@
+const menu = document.getElementById('menu');
 const menuToggle = document.querySelector('.menu-toggle');
-const mainNav = document.querySelector('.main-nav');
 
-if (menuToggle && mainNav) {
-  menuToggle.addEventListener('click', () => {
-    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-    menuToggle.setAttribute('aria-expanded', String(!expanded));
-    mainNav.classList.toggle('is-open', !expanded);
+if (menu && menuToggle) {
+  const setMenu = (open) => {
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+  };
+  menuToggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('#menu a') || !event.target.closest('#menu, .menu-toggle')) setMenu(false);
   });
 }
+
+document.addEventListener('submit', (event) => {
+  const question = event.target.dataset.confirm;
+  if (question && !window.confirm(question)) event.preventDefault();
+});
 
 const marketSearchForm = document.querySelector('[data-market-search]');
 const marketResults = document.querySelector('[data-market-results]');
@@ -94,7 +105,8 @@ if (orderQuantity && orderTotal) {
   const updateOrderTotal = () => {
     const quantity = Number.parseFloat(orderQuantity.value) || 0;
     const unitPrice = Number.parseFloat(orderQuantity.dataset.unitPrice) || 0;
-    orderTotal.textContent = `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(quantity * unitPrice)} FC`;
+    const { currency } = orderQuantity.dataset;
+    orderTotal.textContent = `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: currency === '$' ? 2 : 0 }).format(quantity * unitPrice)} ${currency}`;
   };
   orderQuantity.addEventListener('input', updateOrderTotal);
   updateOrderTotal();
@@ -111,51 +123,23 @@ if (profilePhone) {
   });
 }
 
-const workspaceDate = document.querySelector('[data-workspace-date]');
-const workspaceTime = document.querySelector('[data-workspace-time]');
-if (workspaceDate && workspaceTime) {
-  const dateFormatter = new Intl.DateTimeFormat('fr-CD', {
-    timeZone: 'Africa/Kinshasa',
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-  const timeFormatter = new Intl.DateTimeFormat('fr-CD', {
-    timeZone: 'Africa/Kinshasa',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
-  });
-  const updateWorkspaceClock = () => {
-    const now = new Date();
-    workspaceDate.textContent = dateFormatter.format(now);
-    workspaceTime.textContent = timeFormatter.format(now);
-    workspaceDate.dateTime = now.toISOString();
-    workspaceTime.dateTime = now.toISOString();
-  };
-  updateWorkspaceClock();
-  window.setInterval(updateWorkspaceClock, 1000);
-}
-
-const workspaceShell = document.querySelector('.workspace-shell');
-const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
-const sidebarClose = document.querySelector('[data-sidebar-close]');
-
-if (workspaceShell && sidebarToggle) {
-  const setSidebarOpen = (open) => {
-    workspaceShell.classList.toggle('sidebar-open', open);
-    sidebarToggle.setAttribute('aria-expanded', String(open));
-  };
-
-  sidebarToggle.addEventListener('click', () => {
-    setSidebarOpen(!workspaceShell.classList.contains('sidebar-open'));
-  });
-  sidebarClose.addEventListener('click', () => setSidebarOpen(false));
-  workspaceShell.querySelectorAll('.workspace-nav-link').forEach((link) => {
-    link.addEventListener('click', () => setSidebarOpen(false));
-  });
+const thread = document.querySelector('[data-thread]');
+if (thread) {
+  thread.scrollTop = thread.scrollHeight;
+  // shortcut: asks the server every 10 s, use server-sent events if many people chat at once
+  window.setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch(window.location.href)).text(), 'text/html');
+      const next = page.querySelector('[data-thread]');
+      if (next && next.children.length !== thread.children.length) {
+        thread.innerHTML = next.innerHTML;
+        thread.scrollTop = thread.scrollHeight;
+      }
+    } catch {
+      // offline: the next round tries again
+    }
+  }, 10000);
 }
 
 const signForm = document.querySelector('[data-sign-form]');
