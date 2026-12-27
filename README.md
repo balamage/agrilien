@@ -57,15 +57,25 @@ Le mot de passe est stocké sous forme de hash. Changez-le pour un mot de passe 
 
 ## Fonctionnalités
 
-- Catalogue public avec recherche par nom de produit et accès par catégorie.
-- Inscription par téléphone congolais (+243 suivi de 9 chiffres) des agriculteurs et acheteurs ; connexion par téléphone ou e-mail, avec photo de profil facultative.
-- Publication de produits avec photo (JPG, PNG ou WebP, 5 Mo maximum) et ville renseignée automatiquement depuis le profil de l’agriculteur.
-- Fiche détaillée du produit et calcul automatique du montant de commande.
-- Commandes suivies : acceptation ou refus par l’agriculteur, puis confirmation de réception par l’acheteur.
-- Publication d’annonces par les agriculteurs, avec validation avant mise en ligne.
-- Logo Agrilien accompagné du slogan « Du champ au marché, ensemble. »
-- Espaces agriculteur et acheteur avec menu latéral : chaque vue affiche uniquement son contenu et le menu indique clairement la vue active.
-- Barre supérieure des espaces avec profil, date et heure de Kinshasa.
-- Paramètres personnels pour modifier ses coordonnées, sa photo de profil et son mot de passe.
-- Espace administrateur avec vues dédiées aux statistiques, validations, retrait des produits de l’accueil sans perte de l’historique des commandes, commandes, comptes, signalements, activité et sauvegarde SQL hors du dossier web. Seuls les agriculteurs peuvent modifier leurs annonces.
-- Contact direct des agriculteurs par WhatsApp. Le paiement et la livraison sont convenus entre les parties ; l’intégration Mobile Money est prévue pour une version ultérieure.
+**Visiteurs**
+- Marché public : recherche par nom, catégorie, ville ou territoire et fourchette de prix, tri par prix.
+- Fiche de chaque produit avec photo, prix, stock, lieu et avis. Il faut un compte pour commander ou voir les coordonnées de l’agriculteur.
+- Inscription par téléphone congolais (+243 suivi de 9 chiffres), connexion par téléphone ou e-mail.
+
+**Agriculteurs**
+- Annonces avec photo, prix en francs ou en dollars, unité, stock et lieu exact. Elles sont en ligne dès la validation du formulaire.
+- Une annonce peut être modifiée, marquée indisponible ou vendue, ou supprimée. Le nombre de vues et de demandes est affiché.
+- Demandes reçues à accepter ou à refuser ; le stock est mis à jour à l’acceptation.
+
+**Acheteurs**
+- Commandes suivies : en attente, confirmée, livrée. Un avis est possible après la livraison.
+- Contact par messagerie interne, WhatsApp ou téléphone, et historique des commandes.
+
+**Administrateurs**
+- Statistiques et produits les plus demandés, comptes (vérifier, désactiver, supprimer), catégories, annonces, signalements, commandes et sauvegarde SQL.
+
+Le paiement (espèces ou mobile money) et la livraison sont convenus entre l’acheteur et l’agriculteur : Agrilien n’encaisse rien. Les notifications s’affichent dans l’application ; aucun SMS n’est envoyé.
+
+## Données de démonstration
+
+Pour le développement seulement, `database/demo.sql` ajoute des annonces, des commandes et des messages. Les comptes `coop-kivu` (agriculteur) et `restaurant-lac` (acheteur) utilisent le mot de passe `demo1234`. N’importez jamais ce fichier en production.
