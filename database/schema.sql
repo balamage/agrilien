@@ -139,7 +139,7 @@ FROM users WHERE email = 'ferme.virunga@example.cd'
 AND NOT EXISTS (SELECT 1 FROM products WHERE name = 'Haricots rouges du Kivu');
 
 INSERT INTO products (user_id, name, category, description, price, unit, quantity, location, status)
-SELECT id, 'Pommes de terre fraîches', 'Fruits & légumes',
+SELECT id, 'Pommes de terre fraîches', 'Tubercules',
        'Pommes de terre de montagne, fraîchement récoltées et disponibles en sacs de 50 kg.',
        1800, 'kg', 1200, 'Masisi', 'published'
 FROM users WHERE email = 'coop.kivu@example.cd'
