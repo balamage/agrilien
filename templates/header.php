@@ -12,9 +12,7 @@ if ($workspaceUser) {
 }
 $unreadNotifications = 0;
 if ($workspaceUser) {
-    $statement = db()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND read_at IS NULL');
-    $statement->execute(['user_id' => $workspaceUser['id']]);
-    $unreadNotifications = (int) $statement->fetchColumn();
+    $unreadNotifications = unread_notifications((int) $workspaceUser['id']);
 }
 $workspacePage = basename((string) ($_SERVER['PHP_SELF'] ?? ''));
 $workspaceView = isset($workspaceView) && is_string($workspaceView)
