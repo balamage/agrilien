@@ -73,4 +73,5 @@ Each `public/*.php` file is a page and its own controller, always in this order:
 - Store and delete uploads through the `store_*_image()` and `delete_*_image()` helpers. If the database write fails, delete the new file.
 - `database_backup_path()` uses `AGRILIEN_BACKUP_DIR` if set, else `storage/backups`. It must stay outside `public/`.
 - Uncaught exceptions are logged and shown as a generic French message by the handler in `bootstrap.php`. Rethrow unexpected errors; never display `getMessage()` from a `PDOException`.
+- Dates are shown in Goma time (UTC+2), set in `src/database.php`, `src/backup.php` and the clock in `app.js`. Keep date columns `TIMESTAMP` so they convert.
 - User-facing text is in French, with typographic apostrophes (`’`). Escape output with `e()`.

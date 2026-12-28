@@ -144,7 +144,7 @@ if (thread) {
 
 const clock = document.querySelector('[data-clock]');
 if (clock) {
-  const zone = { timeZone: 'Africa/Kinshasa' };
+  const zone = { timeZone: 'Africa/Lubumbashi' }; // the zone of Goma
   const date = new Intl.DateTimeFormat('fr-CD', { ...zone, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   const time = new Intl.DateTimeFormat('fr-CD', { ...zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
   const tick = () => {

@@ -64,6 +64,7 @@ F=$(sql "SELECT id FROM users WHERE username='+243900000001'"); Y=$(sql "SELECT 
 post buyer "messages.php?avec=$F&produit=$P" 'body=Bonjour <b>prix</b> ?' >/dev/null
 check 'message arrives, escaped' "$(get farmer "messages.php?avec=$Y")" 'Bonjour &lt;b&gt;prix&lt;/b&gt; ?'
 check 'farmers cannot write first' "$(get farmer "messages.php?avec=$S")" 'pas disponible'
+check 'times are in Goma time' "$(get farmer "messages.php?avec=$Y")" "$(TZ=UTC-2 date '+%d/%m à %H:')"
 check 'conversations are private' "$(get other messages.php)" 'Aucun message'
 post farmer commandes.php "order_id=$O" action=accept >/dev/null
 check 'order is confirmed' "$(get buyer commandes.php)" 'Confirmée'

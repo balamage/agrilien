@@ -75,7 +75,7 @@ $navLink = static function (array $link) use (&$here, $count): string {
     <a class="topbar-user" href="parametres.php"><?= avatar($visitor['name'], $visitor['profile_image'] ?? null) ?><span><strong><?= e($visitor['name']) ?></strong><?= ['admin' => 'Administrateur', 'farmer' => 'Agriculteur', 'buyer' => 'Acheteur'][$visitor['role']] ?></span></a>
     <a class="topbar-link" href="index.php#marche">Voir le marché</a>
     <a class="topbar-icon" href="notifications.php" aria-label="Notifications<?= $unreadNotifications ? ', ' . $unreadNotifications . ' non lues' : '' ?>"><?= icon('bell') ?><?= $count($unreadNotifications) ?></a>
-    <p class="clock" data-clock title="Heure de Kinshasa"><span></span><strong></strong></p>
+    <p class="clock" data-clock title="Heure de Goma"><span></span><strong></strong></p>
   </header>
 <?php else: ?>
 <header class="site-header">
