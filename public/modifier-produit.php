@@ -12,6 +12,9 @@ if (!$product) {
 
 $error = '';
 $values = $product;
+// 1800 rather than 1800.00 in the form
+$values['price'] = (float) $product['price'];
+$values['quantity'] = (float) $product['quantity'];
 $availability = ['published' => 'Disponible', 'paused' => 'Indisponible', 'sold' => 'Vendu'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
