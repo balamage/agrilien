@@ -7,8 +7,7 @@ $statement = db()->prepare("SELECT p.*, u.name AS farmer_name FROM products p JO
 $statement->execute(['id' => $productId ?: 0]);
 $product = $statement->fetch();
 if (!$product || (float) $product['quantity'] <= 0) {
-    http_response_code(404);
-    exit('Ce produit n’est plus disponible à la commande.');
+    abort(404, 'Ce produit n’est plus disponible à la commande.');
 }
 
 $error = '';
@@ -21,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!is_numeric($values['quantity']) || (float) $values['quantity'] < 0.01
         || (float) $values['quantity'] > (float) $product['quantity']
+        || (float) $values['quantity'] * (float) $product['price'] > 999999999999
         || $values['phone'] === '' || mb_strlen($values['phone'], 'UTF-8') > 30
         || $values['delivery_location'] === '' || mb_strlen($values['delivery_location'], 'UTF-8') > 190) {
         $error = (float) $values['quantity'] > (float) $product['quantity']
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $quantity = round((float) $values['quantity'], 2);
         $unitPrice = (float) $product['price'];
-        $statement = db()->prepare("INSERT INTO orders (product_id, buyer_id, farmer_id, quantity, unit_price, total_amount, buyer_phone, delivery_location, buyer_note) VALUES (:product_id, :buyer_id, :farmer_id, :quantity, :unit_price, :total_amount, :buyer_phone, :delivery_location, :buyer_note)");
+        $statement = db()->prepare("INSERT INTO orders (product_id, buyer_id, farmer_id, quantity, unit_price, total_amount, currency, buyer_phone, delivery_location, buyer_note) VALUES (:product_id, :buyer_id, :farmer_id, :quantity, :unit_price, :total_amount, :currency, :buyer_phone, :delivery_location, :buyer_note)");
         $statement->execute([
             'product_id' => $product['id'],
             'buyer_id' => $buyer['id'],
@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
             'total_amount' => round($quantity * $unitPrice, 2),
+            'currency' => $product['currency'],
             'buyer_phone' => $values['phone'],
             'delivery_location' => $values['delivery_location'],
             'buyer_note' => $values['buyer_note'] ?: null,
@@ -51,31 +52,26 @@ $pageTitle = 'Commander ' . $product['name'] . ' — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="auth-section">
-  <div class="container order-layout">
-    <div class="order-summary-card">
-      <?php if ($product['image_path']): ?><img src="<?= e($product['image_path']) ?>" alt="<?= e($product['name']) ?>"><?php else: ?><div class="order-summary-emoji"><?= product_icon($product['category']) ?></div><?php endif; ?>
-      <span class="eyebrow"><?= e($product['category']) ?> · <?= e($product['location']) ?></span>
-      <h2><?= e($product['name']) ?></h2>
-      <p>Vendu par <?= e($product['farmer_name']) ?></p>
-      <div class="detail-stock"><?= e(format_quantity($product['quantity'])) ?> <?= e($product['unit']) ?> disponibles</div>
-      <div class="price"><?= e(format_price($product['price'])) ?><small> / <?= e($product['unit']) ?></small></div>
-      <p class="payment-note">Le paiement et la livraison seront convenus directement avec l’agriculteur après son acceptation.</p>
+<div class="page-head"><div><p class="eyebrow">Votre commande</p><h1>Confirmer <em>ma commande.</em></h1><p>L’agriculteur accepte ou refuse votre demande. Vous ne payez rien ici.</p></div></div>
+<?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
+<div class="split">
+  <form method="post" class="form panel">
+    <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+    <label><span>Quantité en <?= e(unit_label($product['unit'], 2)) ?> <small><?= e(format_quantity($product['quantity'])) ?> en stock</small></span><input type="number" name="quantity" value="<?= e($values['quantity']) ?>" min="0.01" max="<?= e((string) $product['quantity']) ?>" step="0.01" inputmode="decimal" data-order-quantity data-unit-price="<?= e((string) $product['price']) ?>" data-currency="<?= $product['currency'] === 'USD' ? '$' : 'FC' ?>" required></label>
+    <div class="form-row">
+      <label><span>Votre téléphone</span><input type="tel" name="phone" maxlength="30" value="<?= e($values['phone']) ?>" required></label>
+      <label><span>Livraison ou retrait</span><input name="delivery_location" maxlength="190" value="<?= e($values['delivery_location']) ?>" required></label>
     </div>
-    <div class="auth-card">
-      <span class="auth-card-icon">🧺</span><h2>Confirmer ma commande</h2><p>L’agriculteur recevra votre demande et pourra l’accepter ou la refuser.</p>
-      <?php if ($error): ?><div class="form-error"><?= e($error) ?></div><?php endif; ?>
-      <form method="post" class="form-stack">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-        <label>Quantité souhaitée (<?= e($product['unit']) ?>)<input type="number" name="quantity" value="<?= e($values['quantity']) ?>" min="0.01" max="<?= e((string) $product['quantity']) ?>" step="0.01" data-order-quantity data-unit-price="<?= e((string) $product['price']) ?>" required></label>
-        <div class="order-total">Montant estimé <strong data-order-total>0 FC</strong><small>hors éventuels frais de transport</small></div>
-        <label>Téléphone de contact<input type="tel" name="phone" maxlength="30" value="<?= e($values['phone']) ?>" required></label>
-        <label>Lieu de récupération ou de livraison<input name="delivery_location" maxlength="190" value="<?= e($values['delivery_location']) ?>" placeholder="Ex. Marché de Goma" required></label>
-        <label>Message à l’agriculteur (facultatif)<textarea name="buyer_note" rows="3" placeholder="Précisez vos disponibilités ou vos questions…"><?= e($values['buyer_note']) ?></textarea></label>
-        <button class="button button-dark button-full" type="submit">Envoyer la commande <span>↗</span></button>
-      </form>
-    </div>
-  </div>
-</section>
+    <label><span>Message <small>facultatif</small></span><textarea name="buyer_note" rows="3" placeholder="Date souhaitée, transport, question"><?= e($values['buyer_note']) ?></textarea></label>
+    <button class="button" type="submit">Envoyer la commande</button>
+  </form>
+  <aside class="panel">
+    <div class="product-picture art-<?= category_art($product['category']) ?>"><?= product_picture($product) ?></div>
+    <h2><?= e($product['name']) ?></h2>
+    <p><?= e(format_price($product['price'], $product['currency'])) ?> / <?= e($product['unit']) ?></p>
+    <p class="muted"><?= e($product['farmer_name']) ?>, <?= e(product_place($product)) ?></p>
+    <p class="total">Total <strong data-order-total><?= e(format_price(0, $product['currency'])) ?></strong></p>
+    <p class="muted">Transport non compris. Paiement en espèces à la livraison ou par mobile money, selon votre accord.</p>
+  </aside>
+</div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

@@ -12,8 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $statement = db()->prepare('UPDATE notifications SET read_at = CURRENT_TIMESTAMP WHERE user_id = :user_id AND read_at IS NULL');
         $statement->execute(['user_id' => $user['id']]);
     } else {
-        http_response_code(400);
-        exit('Action de notification invalide.');
+        abort(400, 'Action de notification invalide.');
     }
     redirect('notifications.php');
 }
@@ -26,32 +25,18 @@ $pageTitle = 'Notifications — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="dashboard-section">
-  <div class="container">
-    <div class="dashboard-heading">
-      <div><span class="eyebrow"><span class="eyebrow-line"></span> VOTRE ESPACE AGRILIEN</span><h1>Vos <em>notifications.</em></h1><p>Suivez les nouvelles commandes et les mises à jour de votre compte.</p></div>
-      <?php if ($unreadCount): ?><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="read_all"><button class="button button-dark" type="submit">Tout marquer comme lu</button></form><?php endif; ?>
-    </div>
-    <?php if (!$notifications): ?>
-      <div class="dashboard-panel"><div class="empty-state"><span>🔔</span><h3>Vous êtes à jour.</h3><p>Vos notifications apparaîtront ici.</p></div></div>
-    <?php else: ?>
-      <div class="notification-list">
-        <?php foreach ($notifications as $notification): ?>
-          <article class="notification-item <?= $notification['read_at'] === null ? 'unread' : '' ?>">
-            <span class="notification-symbol"><?= $notification['type'] === 'order' ? '🧺' : '🌱' ?></span>
-            <div class="notification-content">
-              <strong><?= e($notification['title']) ?></strong>
-              <p><?= e($notification['message']) ?></p>
-              <small><?= e(date('d/m/Y à H:i', strtotime($notification['created_at']))) ?></small>
-            </div>
-            <div class="notification-actions">
-              <a class="text-link" href="<?= e($notification['link']) ?>">Ouvrir ↗</a>
-              <?php if ($notification['read_at'] === null): ?><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="notification_id" value="<?= (int) $notification['id'] ?>"><button type="submit">Marquer comme lu</button></form><?php endif; ?>
-            </div>
-          </article>
-        <?php endforeach; ?>
-      </div>
-    <?php endif; ?>
-  </div>
-</section>
+<div class="page-head"><div><p class="eyebrow">Votre espace Agrilien</p><h1>Vos <em>notifications.</em></h1></div><?= $unreadCount ? post_button('Tout marquer comme lu', ['action' => 'read_all']) : '' ?></div>
+<?php if (!$notifications): ?>
+  <p class="quiet-note">Rien de nouveau pour l’instant.</p>
+<?php else: ?>
+  <ul class="notifications panel">
+    <?php foreach ($notifications as $notification): ?>
+      <li<?= $notification['read_at'] === null ? ' class="unread"' : '' ?>>
+        <?= icon(['order' => 'receipt', 'message' => 'chat-circle-text', 'review' => 'star', 'report' => 'flag'][$notification['type']] ?? 'bell') ?>
+        <div><a href="<?= e($notification['link']) ?>"><strong><?= e($notification['title']) ?></strong></a><p><?= e($notification['message']) ?></p><time class="muted"><?= e(date('d/m/Y à H:i', strtotime($notification['created_at']))) ?></time></div>
+        <?= $notification['read_at'] === null ? post_button('Marquer comme lu', ['notification_id' => $notification['id']]) : '' ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+<?php endif; ?>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

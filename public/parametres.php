@@ -6,8 +6,7 @@ $statement = db()->prepare('SELECT id, name, username, email, phone, password, r
 $statement->execute(['id' => $user['id']]);
 $profile = $statement->fetch();
 if (!$profile) {
-    http_response_code(404);
-    exit('Compte introuvable.');
+    abort(404, 'Compte introuvable.');
 }
 
 $locations = TOWNS;
@@ -120,51 +119,29 @@ $pageTitle = 'Paramètres — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="auth-section settings-section">
-  <div class="container settings-container">
-    <div class="settings-heading">
-      <span class="eyebrow"><span class="eyebrow-line"></span> PROFIL ET SÉCURITÉ</span>
-      <h2>Paramètres du compte</h2>
-      <p>Gardez vos informations et votre photo de profil à jour.</p>
-    </div>
-    <div class="settings-card">
-      <?php if ($error): ?><div class="form-error" role="alert"><?= e($error) ?></div><?php endif; ?>
-      <form method="post" enctype="multipart/form-data" class="form-stack">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <div class="settings-profile-preview">
-          <?php if (!empty($profile['profile_image'])): ?>
-            <img class="settings-avatar" src="<?= e($profile['profile_image']) ?>" alt="Photo de profil actuelle">
-          <?php else: ?>
-            <span class="settings-avatar settings-avatar-fallback" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($profile['name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></span>
-          <?php endif; ?>
-          <div><strong><?= e($profile['name']) ?></strong><small>Votre profil Agrilien</small></div>
-        </div>
-        <label>Photo de profil (JPG, PNG ou WebP · 2 Mo maximum)<input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
-        <div class="form-row">
-          <label>Nom complet ou nom de la ferme<input name="name" value="<?= e($values['name']) ?>" maxlength="120" autocomplete="name" required></label>
-          <label>Adresse e-mail<input type="email" name="email" value="<?= e($values['email']) ?>" maxlength="190" autocomplete="email"></label>
-        </div>
-        <div class="form-row">
-          <label>Téléphone / WhatsApp
-            <span class="phone-input-wrap"><span class="phone-input-prefix">+243</span><input type="tel" name="phone" value="<?= e($values['phone']) ?>" inputmode="numeric" autocomplete="tel-national" minlength="9" maxlength="9" pattern="[0-9]{9}" data-cd-phone required></span>
-          </label>
-          <label>Ville ou territoire
-            <select name="location" required><?php foreach ($locations as $location): ?><option value="<?= e($location) ?>" <?= $values['location'] === $location ? 'selected' : '' ?>><?= e($location) ?></option><?php endforeach; ?></select>
-          </label>
-        </div>
-        <div class="form-row">
-          <label>Village ou localité (facultatif)<input name="village" value="<?= e($values['village']) ?>" maxlength="120"></label>
-          <label>Activité (facultative)<input name="activity" value="<?= e($values['activity']) ?>" maxlength="120"></label>
-        </div>
-        <div class="settings-password-heading"><h3>Changer le mot de passe</h3><p>Laissez ces champs vides si vous ne souhaitez pas le modifier.</p></div>
-        <div class="form-row">
-          <label>Mot de passe actuel<input type="password" name="current_password" autocomplete="current-password"></label>
-          <label>Nouveau mot de passe<input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
-        </div>
-        <label>Confirmer le nouveau mot de passe<input type="password" name="confirm_password" minlength="8" autocomplete="new-password"></label>
-        <div class="settings-actions"><button class="button button-dark" type="submit">Enregistrer les modifications <span>↗</span></button></div>
-      </form>
-    </div>
+<div class="page-head"><div><p class="eyebrow">Profil et sécurité</p><h1>Paramètres <em>du compte.</em></h1></div></div>
+<form method="post" enctype="multipart/form-data" class="form panel narrow">
+  <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
+  <?= csrf_field() ?>
+  <div class="settings-photo"><?= avatar($profile['name'], $profile['profile_image']) ?><label><span>Photo de profil <small>2 Mo maximum</small></span><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label></div>
+  <label><span>Nom complet ou nom de la ferme</span><input name="name" value="<?= e($values['name']) ?>" maxlength="120" autocomplete="name" required></label>
+  <div class="form-row">
+    <label><span>Téléphone</span><span class="prefixed"><span>+243</span><input type="tel" name="phone" value="<?= e($values['phone']) ?>" inputmode="numeric" autocomplete="tel-national" minlength="9" maxlength="9" pattern="[0-9]{9}" data-cd-phone required></span></label>
+    <label><span>E-mail</span><input type="email" name="email" value="<?= e($values['email']) ?>" maxlength="190" autocomplete="email"></label>
   </div>
-</section>
+  <div class="form-row">
+    <label><span>Ville ou territoire</span><select name="location" required><?php foreach ($locations as $location): ?><option <?= $values['location'] === $location ? 'selected' : '' ?>><?= e($location) ?></option><?php endforeach; ?></select></label>
+    <label><span>Village ou quartier</span><input name="village" value="<?= e($values['village']) ?>" maxlength="120"></label>
+  </div>
+  <?php if ($user['role'] === 'farmer'): ?><label><span>Produits que vous cultivez</span><input name="activity" value="<?= e($values['activity']) ?>" maxlength="120"></label><?php else: ?><input type="hidden" name="activity" value="<?= e($values['activity']) ?>"><?php endif; ?>
+  <fieldset>
+    <legend>Changer le mot de passe</legend>
+    <label><span>Mot de passe actuel</span><input type="password" name="current_password" autocomplete="current-password"></label>
+    <div class="form-row">
+      <label><span>Nouveau mot de passe</span><input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+      <label><span>Répétez-le</span><input type="password" name="confirm_password" minlength="8" autocomplete="new-password"></label>
+    </div>
+  </fieldset>
+  <button class="button" type="submit">Enregistrer</button>
+</form>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

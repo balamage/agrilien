@@ -1,47 +1,30 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/products.php';
 $user = require_role('farmer');
 $error = '';
-$imageError = '';
-$values = ['name' => '', 'category' => '', 'description' => '', 'price' => '', 'unit' => 'kg', 'quantity' => '', 'location' => $user['location']];
+$values = array_fill_keys(PRODUCT_FIELDS, '');
+$values = array_merge($values, ['currency' => 'CDF', 'unit' => 'kg', 'location' => $user['location']]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    foreach ($values as $field => $default) {
-        if ($field === 'location') {
-            continue;
-        }
-        $values[$field] = trim((string) ($_POST[$field] ?? $default));
-    }
-    $values['location'] = $user['location'];
-    if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 140 || !in_array($values['category'], PRODUCT_CATEGORIES, true)
-        || $values['description'] === '' || !is_numeric($values['price']) || (float) $values['price'] <= 0 || (float) $values['price'] > 9999999999
-        || !in_array($values['unit'], PRODUCT_UNITS, true) || !is_numeric($values['quantity']) || (float) $values['quantity'] < 0.01 || (float) $values['quantity'] > 9999999999
-        || $values['location'] === '') {
-        $error = 'Vérifiez les informations : le nom est limité à 140 caractères, le prix et la quantité doivent être supérieurs à zéro et réalistes.';
-    } else {
+    [$values, $error] = read_product_form(0.01);
+    if ($error === '') {
         $imagePath = null;
         try {
             $imagePath = store_product_image($_FILES['photo'] ?? []);
-            $statement = db()->prepare('INSERT INTO products (user_id, name, category, description, price, unit, quantity, location, image_path) VALUES (:user_id, :name, :category, :description, :price, :unit, :quantity, :location, :image_path)');
-            $statement->execute([
-                'user_id' => $user['id'],
-                'name' => $values['name'],
-                'category' => $values['category'],
-                'description' => $values['description'],
-                'price' => $values['price'],
-                'unit' => $values['unit'],
-                'quantity' => $values['quantity'],
-                'location' => $values['location'],
-                'image_path' => $imagePath,
-            ]);
-            flash('success', 'Votre annonce a été envoyée à notre équipe pour validation.');
-            redirect('tableau-de-bord.php');
+            if (!$imagePath) {
+                throw new RuntimeException('Ajoutez une photo : elle montre la qualité de votre récolte.');
+            }
+            $statement = db()->prepare("INSERT INTO products (user_id, name, category, description, price, currency, unit, quantity, location, place, image_path, status) VALUES (:user_id, :name, :category, :description, :price, :currency, :unit, :quantity, :location, :place, :image_path, 'published')");
+            $statement->execute(['user_id' => $user['id'], 'image_path' => $imagePath, 'place' => $values['place'] ?: null] + $values);
+            flash('success', 'Votre annonce est en ligne.');
+            redirect('tableau-de-bord.php?view=products');
         } catch (PDOException $exception) {
             delete_product_image($imagePath);
             throw $exception;
         } catch (RuntimeException $exception) {
-            $imageError = $exception->getMessage();
+            $error = $exception->getMessage();
         } catch (Throwable $exception) {
             delete_product_image($imagePath);
             throw $exception;
@@ -49,33 +32,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Publier un produit — Agrilien';
+$pageTitle = 'Ajouter un produit — Agrilien';
 $workspaceLayout = true;
+$submitLabel = 'Mettre en ligne';
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="auth-section">
-  <div class="container publish-layout">
-    <div class="publish-intro"><span class="eyebrow"><span class="eyebrow-line"></span> FAITES GRANDIR VOTRE MARCHÉ</span><h1>Votre récolte<br>a sa <em>place.</em></h1><p>Décrivez votre produit. Après une courte vérification, il sera visible par les acheteurs du Nord-Kivu.</p><div class="publish-note">🌿 &nbsp;Pas de frais cachés. Des échanges directs.</div></div>
-    <div class="auth-card publish-card"><span class="auth-card-icon">✳</span><h2>Ajouter un produit</h2><p>Les champs marqués sont nécessaires pour publier.</p>
-      <?php if ($error): ?><div class="form-error"><?= e($error) ?></div><?php endif; ?>
-      <form method="post" enctype="multipart/form-data" class="form-stack">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <label>Nom du produit<input name="name" value="<?= e($values['name']) ?>" placeholder="Ex. Haricots rouges du Kivu" maxlength="140" required></label>
-        <label>Catégorie<select name="category" required><option value="">Choisir une catégorie</option><?php foreach (PRODUCT_CATEGORIES as $item): ?><option value="<?= e($item) ?>" <?= $values['category'] === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
-        <?php if ($imageError): ?><div class="form-error"><?= e($imageError) ?></div><?php endif; ?>
-        <label>Photo du produit (JPG, PNG ou WebP · 5 Mo maximum)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
-        <label>Description<textarea name="description" rows="4" placeholder="Parlez de votre produit, de sa récolte et de ses qualités…" required><?= e($values['description']) ?></textarea></label>
-        <div class="form-row">
-          <label>Prix (FC)<input type="number" name="price" value="<?= e($values['price']) ?>" min="1" step="1" placeholder="2 500" required></label>
-          <label>Unité<select name="unit"><?php foreach (PRODUCT_UNITS as $unit): ?><option value="<?= e($unit) ?>" <?= $values['unit'] === $unit ? 'selected' : '' ?>><?= e($unit) ?></option><?php endforeach; ?></select></label>
-        </div>
-        <div class="form-row">
-          <label>Quantité disponible<input type="number" name="quantity" value="<?= e($values['quantity']) ?>" min="0.01" step="0.01" placeholder="100" required></label>
-          <label>Ville détectée automatiquement<input type="text" value="<?= e($user['location']) ?>" readonly aria-readonly="true"></label>
-        </div>
-        <button class="button button-dark button-full" type="submit">Envoyer pour validation <span>↗</span></button>
-      </form>
-    </div>
+<div class="intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Faites grandir votre marché</p>
+    <h1>Votre récolte<br>a sa <em>place.</em></h1>
+    <p>Décrivez votre produit. Dès que vous le validez, il est visible par les acheteurs du Nord-Kivu.</p>
+    <p class="intro-note"><?= icon('cat-tubercules') ?>Plus la fiche est précise, plus elle attire d’acheteurs.</p>
   </div>
-</section>
+<div class="panel">
+  <h2>Ajouter un produit</h2>
+  <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
+  <?php require __DIR__ . '/../templates/product-form.php'; ?>
+</div>
+</div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

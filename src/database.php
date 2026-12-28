@@ -17,8 +17,8 @@ function db(): PDO
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
-        // Kinshasa time, like the workspace clock; the DRC has no daylight saving
-        $connection->exec("SET time_zone = '+01:00'");
+        // Goma time, like the workspace clock; the DRC has no daylight saving
+        $connection->exec("SET time_zone = '+02:00'");
     }
 
     return $connection;

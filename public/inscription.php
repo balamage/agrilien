@@ -6,7 +6,7 @@ if (current_user()) {
 }
 
 $error = '';
-$values = ['name' => '', 'email' => '', 'phone' => '', 'location' => '', 'village' => '', 'activity' => '', 'role' => $_GET['role'] ?? 'buyer'];
+$values = ['name' => '', 'email' => '', 'phone' => '', 'location' => '', 'village' => '', 'activity' => '', 'role' => ($_GET['role'] ?? '') === 'farmer' ? 'farmer' : 'buyer'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     foreach (['name', 'email', 'phone', 'location', 'village', 'activity', 'role'] as $field) {
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (mb_strlen($values['name'], 'UTF-8') > 120 || mb_strlen($values['email'], 'UTF-8') > 190
         || mb_strlen($values['location'], 'UTF-8') > 120 || mb_strlen($values['village'], 'UTF-8') > 120
         || mb_strlen($values['activity'], 'UTF-8') > 120) {
-        $error = 'Le nom, le village et l’activité sont limités à 120 caractères, l’e-mail à 190.';
+        $error = 'Le nom, le village et les produits cultivés sont limités à 120 caractères, l’e-mail à 190.';
     } elseif (!preg_match('/\A[0-9]{9}\z/', $values['phone'])) {
         $error = 'Le numéro doit contenir exactement 9 chiffres après +243.';
     } else {
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'activity' => $values['activity'] ?: null,
                 'profile_image' => $profileImage,
             ]);
-            flash('success', 'Votre compte est prêt. Bienvenue dans la communauté !');
+            flash('success', 'Votre compte est prêt. Connectez-vous avec votre numéro de téléphone.');
             redirect('connexion.php');
         } catch (PDOException $exception) {
             delete_profile_image($profileImage);
@@ -66,51 +66,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Créer un compte — Agrilien';
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="auth-section">
-  <div class="container auth-layout">
-    <div class="auth-aside">
-      <span class="eyebrow"><span class="eyebrow-line"></span> UNE COMMUNAUTÉ QUI GRANDIT</span>
-      <h1>Le Kivu<br>cultive <em>l’avenir.</em></h1>
-      <p>Que vous cultiviez la terre ou que vous cherchiez ses meilleurs produits, votre place est ici.</p>
-      <div class="auth-aside-note">🌿 &nbsp;Producteurs et acheteurs, réunis.</div>
-    </div>
-    <div class="auth-card auth-card-wide">
-      <span class="auth-card-icon">✳</span>
-      <h2>Rejoignez-nous.</h2><p>Quelques informations et vous voilà au marché.</p>
-      <?php if ($error): ?><div class="form-error"><?= e($error) ?></div><?php endif; ?>
-      <form method="post" enctype="multipart/form-data" class="form-stack">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <label>Je suis
-          <select name="role" required>
-            <option value="buyer" <?= $values['role'] === 'buyer' ? 'selected' : '' ?>>Acheteur — je recherche des produits</option>
-            <option value="farmer" <?= $values['role'] === 'farmer' ? 'selected' : '' ?>>Agriculteur — je propose ma récolte</option>
-          </select>
-        </label>
-        <label>Nom complet ou nom de la ferme<input name="name" maxlength="120" value="<?= e($values['name']) ?>" placeholder="Ex. Coopérative du Kivu" autocomplete="name" required></label>
-        <div class="form-row">
-          <label>Adresse e-mail<input type="email" name="email" maxlength="190" value="<?= e($values['email']) ?>" placeholder="vous@exemple.cd" autocomplete="email"></label>
-          <label>Téléphone / WhatsApp
-            <span class="phone-input-wrap"><span class="phone-input-prefix">+243</span><input type="tel" name="phone" value="<?= e($values['phone']) ?>" placeholder="991234567" inputmode="numeric" autocomplete="tel-national" minlength="9" maxlength="9" pattern="[0-9]{9}" data-cd-phone required></span>
-          </label>
-        </div>
-        <label>Photo de profil (facultative · JPG, PNG ou WebP · 2 Mo maximum)<input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
-        <label>Ville ou territoire
-          <select name="location" required>
-            <option value="">Choisir votre localisation</option>
-            <?php foreach (TOWNS as $location): ?>
-              <option value="<?= e($location) ?>" <?= $values['location'] === $location ? 'selected' : '' ?>><?= e($location) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </label>
-        <div class="form-row">
-          <label>Village ou localité (facultatif)<input name="village" maxlength="120" value="<?= e($values['village']) ?>" placeholder="Ex. Sake"></label>
-          <label>Activité (facultative)<input name="activity" maxlength="120" value="<?= e($values['activity']) ?>" placeholder="Ex. Cultures vivrières"></label>
-        </div>
-        <label>Mot de passe<input type="password" name="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
-        <button class="button button-dark button-full" type="submit">Créer mon compte <span>↗</span></button>
-      </form>
-      <div class="auth-switch">Déjà membre ? <a href="connexion.php">Connectez-vous ↗</a></div>
-    </div>
+<section class="auth">
+  <div class="wrap intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Une communauté qui grandit</p>
+    <h1>Le Kivu<br>cultive <em>l’avenir.</em></h1>
+    <p>Que vous cultiviez la terre ou que vous cherchiez ses meilleurs produits, votre place est ici.</p>
+    <p class="intro-note"><?= icon('handshake') ?>Producteurs et acheteurs, réunis.</p>
+  </div>
+  <div class="panel signup">
+    <h2>Rejoignez-nous</h2>
+    <p class="muted">Quelques informations et vous voilà au marché.</p>
+    <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
+    <form method="post" enctype="multipart/form-data" class="form">
+      <?= csrf_field() ?>
+      <fieldset class="choices">
+        <legend>Je suis</legend>
+        <?php foreach (['buyer' => ['Acheteur', 'Je cherche des récoltes', 'basket'], 'farmer' => ['Agriculteur', 'Je vends ma récolte', 'cat-tubercules']] as $role => [$label, $hint, $icon]): ?>
+          <label><input type="radio" name="role" value="<?= $role ?>" <?= $values['role'] === $role ? 'checked' : '' ?>><span><?= icon($icon) ?><strong><?= $label ?></strong><?= $hint ?></span></label>
+        <?php endforeach; ?>
+      </fieldset>
+      <label><span>Nom complet ou nom de la ferme</span><input name="name" maxlength="120" value="<?= e($values['name']) ?>" autocomplete="name" required></label>
+      <div class="form-row">
+        <label><span>Téléphone</span><span class="prefixed"><span>+243</span><input type="tel" name="phone" value="<?= e($values['phone']) ?>" placeholder="991234567" inputmode="numeric" autocomplete="tel-national" minlength="9" maxlength="9" pattern="[0-9]{9}" data-cd-phone required></span></label>
+        <label><span>E-mail <small>facultatif</small></span><input type="email" name="email" maxlength="190" value="<?= e($values['email']) ?>" autocomplete="email"></label>
+      </div>
+      <div class="form-row">
+        <label><span>Ville ou territoire</span><select name="location" required><option value="">Choisir</option><?php foreach (TOWNS as $location): ?><option <?= $values['location'] === $location ? 'selected' : '' ?>><?= e($location) ?></option><?php endforeach; ?></select></label>
+        <label><span>Village ou quartier <small>facultatif</small></span><input name="village" maxlength="120" value="<?= e($values['village']) ?>"></label>
+      </div>
+      <label class="farmer-only"><span>Produits que vous cultivez <small>facultatif</small></span><input name="activity" maxlength="120" value="<?= e($values['activity']) ?>" placeholder="Haricots, pommes de terre"></label>
+      <label><span>Photo de profil <small>facultatif, 2 Mo maximum</small></span><input type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp"></label>
+      <label><span>Mot de passe <small>8 caractères minimum</small></span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="button" type="submit">Créer mon compte</button>
+    </form>
+    <p class="auth-switch">Déjà membre ? <a href="connexion.php">Connectez-vous</a></p>
+  </div>
   </div>
 </section>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

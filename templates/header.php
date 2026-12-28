@@ -1,59 +1,54 @@
 <?php
-$pageTitle = $pageTitle ?? 'Agrilien — Le marché agricole du Nord-Kivu';
-$activePage = $activePage ?? '';
+// Set $workspaceLayout = true before including this file for the signed-in layout.
+$visitor = current_user();
 $flashMessage = take_flash();
-$workspaceUser = current_user();
-$isWorkspaceLayout = !empty($workspaceLayout) && $workspaceUser;
-$workspaceRoleLabel = '';
-if ($workspaceUser) {
-    $workspaceRoleLabel = $workspaceUser['role'] === 'admin'
-        ? 'Administrateur'
-        : ($workspaceUser['role'] === 'farmer' ? 'Agriculteur' : 'Acheteur');
+$isWorkspace = !empty($workspaceLayout) && $visitor;
+$unreadNotifications = $visitor ? unread_notifications((int) $visitor['id']) : 0;
+$unreadMessages = $visitor && $visitor['role'] !== 'admin' ? unread_messages((int) $visitor['id']) : 0;
+$pageDescription ??= 'Agrilien relie directement les agriculteurs et les acheteurs du Nord-Kivu.';
+
+$links = [];
+if ($isWorkspace) {
+    $here = basename($_SERVER['SCRIPT_NAME']) . (isset($workspaceView) ? '?view=' . $workspaceView : '');
+    $account = [
+        ['notifications.php', 'Notifications', 'bell', $unreadNotifications],
+        ['parametres.php', 'Paramètres', 'gear'],
+    ];
+    // href, label, icon, unread count, other pages that belong to this entry. The first four are the tabs on phones.
+    $links = array_merge(match ($visitor['role']) {
+        'admin' => [
+            ['admin.php?view=overview', 'Accueil', 'house'],
+            ['admin.php?view=publications', 'Annonces', 'storefront'],
+            ['admin.php?view=accounts', 'Comptes', 'users'],
+            ['admin.php?view=reports', 'Signalements', 'flag'],
+            ['admin.php?view=approvals', 'À revoir', 'hourglass-medium'],
+            ['admin.php?view=orders', 'Commandes', 'receipt'],
+            ['admin.php?view=categories', 'Catégories', 'tag'],
+            ['admin.php?view=activity', 'Activité', 'clock-counter-clockwise'],
+            ['admin.php?view=backup', 'Sauvegarde', 'database'],
+        ],
+        'farmer' => [
+            ['tableau-de-bord.php?view=overview', 'Accueil', 'house'],
+            ['tableau-de-bord.php?view=products', 'Annonces', 'storefront', 0, ['modifier-produit.php']],
+            ['commandes.php', 'Demandes', 'receipt'],
+            ['messages.php', 'Messages', 'chat-circle-text', $unreadMessages],
+            ['publier.php', 'Ajouter un produit', 'plus-circle'],
+        ],
+        default => [
+            ['tableau-de-bord.php?view=overview', 'Accueil', 'house'],
+            ['index.php#marche', 'Marché', 'storefront'],
+            ['commandes.php', 'Commandes', 'receipt', 0, ['commander.php']],
+            ['messages.php', 'Messages', 'chat-circle-text', $unreadMessages],
+        ],
+    }, $account);
 }
-$unreadNotifications = 0;
-if ($workspaceUser) {
-    $statement = db()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND read_at IS NULL');
-    $statement->execute(['user_id' => $workspaceUser['id']]);
-    $unreadNotifications = (int) $statement->fetchColumn();
-}
-$workspacePage = basename((string) ($_SERVER['PHP_SELF'] ?? ''));
-$workspaceView = isset($workspaceView) && is_string($workspaceView)
-    ? $workspaceView
-    : (is_string($_GET['view'] ?? null) ? $_GET['view'] : 'overview');
-$workspaceLinks = [];
-if ($isWorkspaceLayout) {
-    if ($workspaceUser['role'] === 'admin') {
-        $workspaceLinks = [
-            ['href' => 'admin.php?view=overview', 'label' => 'Vue d’ensemble', 'icon' => '⌂', 'view' => 'overview'],
-            ['href' => 'admin.php?view=approvals', 'label' => 'Annonces à valider', 'icon' => '◷', 'view' => 'approvals'],
-            ['href' => 'admin.php?view=publications', 'label' => 'Produits publiés', 'icon' => '▣', 'view' => 'publications'],
-            ['href' => 'admin.php?view=orders', 'label' => 'Commandes', 'icon' => '⇄', 'view' => 'orders'],
-            ['href' => 'admin.php?view=accounts', 'label' => 'Comptes', 'icon' => '♙', 'view' => 'accounts'],
-            ['href' => 'admin.php?view=reports', 'label' => 'Signalements', 'icon' => '⚑', 'view' => 'reports'],
-            ['href' => 'admin.php?view=activity', 'label' => 'Activité', 'icon' => '↗', 'view' => 'activity'],
-            ['href' => 'admin.php?view=backup', 'label' => 'Sauvegarde', 'icon' => '↓', 'view' => 'backup'],
-            ['href' => 'notifications.php', 'label' => 'Notifications', 'icon' => '✉', 'pages' => ['notifications.php'], 'count' => $unreadNotifications],
-            ['href' => 'parametres.php', 'label' => 'Paramètres', 'icon' => '⚙', 'pages' => ['parametres.php']],
-        ];
-    } elseif ($workspaceUser['role'] === 'farmer') {
-        $workspaceLinks = [
-            ['href' => 'tableau-de-bord.php?view=overview', 'label' => 'Vue d’ensemble', 'icon' => '⌂', 'view' => 'overview'],
-            ['href' => 'tableau-de-bord.php?view=products', 'label' => 'Mes annonces', 'icon' => '▣', 'view' => 'products'],
-            ['href' => 'publier.php', 'label' => 'Publier un produit', 'icon' => '+', 'pages' => ['publier.php', 'modifier-produit.php']],
-            ['href' => 'commandes.php', 'label' => 'Commandes', 'icon' => '⇄', 'pages' => ['commandes.php']],
-            ['href' => 'notifications.php', 'label' => 'Notifications', 'icon' => '✉', 'pages' => ['notifications.php'], 'count' => $unreadNotifications],
-            ['href' => 'parametres.php', 'label' => 'Paramètres', 'icon' => '⚙', 'pages' => ['parametres.php']],
-        ];
-    } else {
-        $workspaceLinks = [
-            ['href' => 'tableau-de-bord.php?view=overview', 'label' => 'Vue d’ensemble', 'icon' => '⌂', 'view' => 'overview'],
-            ['href' => 'commandes.php', 'label' => 'Mes commandes', 'icon' => '⇄', 'pages' => ['commandes.php', 'commander.php']],
-            ['href' => 'notifications.php', 'label' => 'Notifications', 'icon' => '✉', 'pages' => ['notifications.php'], 'count' => $unreadNotifications],
-            ['href' => 'parametres.php', 'label' => 'Paramètres', 'icon' => '⚙', 'pages' => ['parametres.php']],
-        ];
-    }
-}
-$workspaceNow = $isWorkspaceLayout ? new DateTimeImmutable('now', new DateTimeZone('Africa/Kinshasa')) : null;
+$count = static fn (int $number): string => $number ? ' <span class="count">' . ($number > 9 ? '9+' : $number) . '</span>' : '';
+$navLink = static function (array $link) use (&$here, $count): string {
+    [$href, $label, $icon] = $link;
+    $isCurrent = $here === $href || in_array($here, $link[4] ?? [], true);
+
+    return '<a href="' . e($href) . '"' . ($isCurrent ? ' aria-current="page"' : '') . '>' . icon($icon) . '<span>' . e($label) . '</span>' . $count($link[3] ?? 0) . '</a>';
+};
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -61,91 +56,46 @@ $workspaceNow = $isWorkspaceLayout ? new DateTimeImmutable('now', new DateTimeZo
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153d2a">
-  <title><?= e($pageTitle) ?></title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <meta name="description" content="<?= e($pageDescription) ?>">
+  <title><?= e($pageTitle ?? 'Agrilien') ?></title>
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
 </head>
-<body class="<?= $isWorkspaceLayout ? 'workspace-body' : '' ?>">
-<?php if (!$isWorkspaceLayout): ?>
+<body<?= $isWorkspace ? ' class="workspace"' : '' ?>>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<?php if ($isWorkspace): ?>
+<aside class="sidebar" id="menu">
+  <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="78" height="78" alt="Agrilien, accueil"><span>Du champ au marché, ensemble.</span></a>
+  <nav aria-label="Menu de l’espace"><?= implode('', array_map($navLink, $links)) ?></nav>
+  <form action="deconnexion.php" method="post"><?= csrf_field() ?><button type="submit"><?= icon('sign-out') ?><span>Déconnexion</span></button></form>
+</aside>
+<div class="workspace-main">
+  <header class="topbar">
+    <a class="topbar-user" href="parametres.php"><?= avatar($visitor['name'], $visitor['profile_image'] ?? null) ?><span><strong><?= e($visitor['name']) ?></strong><?= ['admin' => 'Administrateur', 'farmer' => 'Agriculteur', 'buyer' => 'Acheteur'][$visitor['role']] ?></span></a>
+    <a class="topbar-link" href="index.php#marche">Voir le marché</a>
+    <a class="topbar-icon" href="notifications.php" aria-label="Notifications<?= $unreadNotifications ? ', ' . $unreadNotifications . ' non lues' : '' ?>"><?= icon('bell') ?><?= $count($unreadNotifications) ?></a>
+    <p class="clock" data-clock title="Heure de Goma"><span></span><strong></strong></p>
+  </header>
+<?php else: ?>
 <header class="site-header">
-  <div class="container nav-wrap">
-    <a class="brand" href="index.php">
-      <img class="brand-logo" src="assets/images/logo-agrilien.jpg" alt="Agrilien — Le marché agricole du Nord-Kivu">
-      <span class="brand-tagline">Du champ au marché, ensemble.</span>
-    </a>
-    <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-    <nav class="main-nav" aria-label="Navigation principale">
-      <a class="<?= $activePage === 'home' ? 'active' : '' ?>" href="index.php">Accueil</a>
-      <a class="<?= $activePage === 'market' ? 'active' : '' ?>" href="index.php#marche">Le marché</a>
-      <?php if (current_user()): ?>
-        <a href="<?= current_user()['role'] === 'admin' ? 'admin.php' : 'tableau-de-bord.php' ?>">Mon espace</a>
-        <?php if (current_user()['role'] !== 'admin'): ?>
-          <a href="commandes.php">Commandes</a>
-        <?php endif; ?>
-        <a class="notification-link" href="notifications.php">Notifications<?php if ($unreadNotifications): ?><span class="notification-count"><?= $unreadNotifications > 9 ? '9+' : $unreadNotifications ?></span><?php endif; ?></a>
-        <?php if (current_user()['role'] === 'farmer'): ?>
-          <a class="nav-cta" href="publier.php">+ Publier un produit</a>
-        <?php endif; ?>
-        <form class="nav-logout" action="deconnexion.php" method="post">
-          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-          <button type="submit">Déconnexion</button>
-        </form>
+  <div class="wrap site-bar">
+    <a class="brand" href="index.php"><img src="assets/images/logo-agrilien-160.webp" width="60" height="60" alt="Agrilien, accueil"><span>Du champ au marché, ensemble.</span></a>
+    <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><?= icon('list') ?></button>
+    <nav class="main-nav" id="menu" aria-label="Navigation principale">
+      <a href="index.php"<?= basename($_SERVER['SCRIPT_NAME']) === 'index.php' ? ' aria-current="page"' : '' ?>>Accueil</a>
+      <a href="index.php#marche">Le marché</a>
+      <?php if ($visitor): ?>
+        <?php if ($visitor['role'] !== 'admin'): ?><a href="messages.php">Messages<?= $count($unreadMessages) ?></a><?php endif; ?>
+        <a href="notifications.php">Notifications<?= $count($unreadNotifications) ?></a>
+        <a class="button button-small" href="<?= $visitor['role'] === 'admin' ? 'admin.php' : 'tableau-de-bord.php' ?>">Mon espace</a>
       <?php else: ?>
         <a href="connexion.php">Connexion</a>
-        <a class="nav-cta" href="inscription.php">Rejoindre Agrilien <span>↗</span></a>
+        <a class="button button-small" href="inscription.php">Rejoindre Agrilien</a>
       <?php endif; ?>
     </nav>
   </div>
 </header>
-<?php else: ?>
-<div class="workspace-shell">
-  <aside class="workspace-sidebar" id="workspace-sidebar" aria-label="Navigation de l’espace">
-    <div class="brand workspace-brand">
-      <img class="brand-logo" src="assets/images/logo-agrilien.jpg" alt="Agrilien — Le marché agricole du Nord-Kivu">
-      <span class="brand-tagline">Du champ au marché, ensemble.</span>
-    </div>
-    <nav class="workspace-nav" aria-label="Menu de l’espace">
-      <?php foreach ($workspaceLinks as $link): ?>
-        <?php $linkViews = $link['views'] ?? (isset($link['view']) ? [$link['view']] : []); ?>
-        <?php $linkIsActive = $linkViews ? in_array($workspaceView, $linkViews, true) && in_array($workspacePage, ['admin.php', 'tableau-de-bord.php'], true) : in_array($workspacePage, $link['pages'], true); ?>
-        <a class="workspace-nav-link <?= $linkIsActive ? 'active' : '' ?>" href="<?= e($link['href']) ?>" aria-current="<?= $linkIsActive ? 'page' : 'false' ?>">
-          <span class="workspace-nav-icon" aria-hidden="true"><?= e($link['icon']) ?></span>
-          <span><?= e($link['label']) ?></span>
-          <?php if (!empty($link['count'])): ?><span class="notification-count" title="Non lues"><?= $link['count'] > 9 ? '9+' : $link['count'] ?></span><?php endif; ?>
-        </a>
-      <?php endforeach; ?>
-    </nav>
-    <div class="workspace-sidebar-bottom">
-      <form action="deconnexion.php" method="post">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <button type="submit"><span aria-hidden="true">⇥</span> Déconnexion</button>
-      </form>
-    </div>
-  </aside>
-  <button class="workspace-backdrop" type="button" aria-label="Fermer le menu" data-sidebar-close></button>
-  <div class="workspace-main">
-    <header class="workspace-topbar">
-      <div class="workspace-topbar-left">
-        <button class="workspace-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-controls="workspace-sidebar" aria-expanded="false" data-sidebar-toggle>☰</button>
-        <div class="workspace-topbar-user">
-          <?php if (!empty($workspaceUser['profile_image'])): ?>
-            <img class="workspace-topbar-avatar" src="<?= e($workspaceUser['profile_image']) ?>" alt="">
-          <?php else: ?>
-            <span class="workspace-topbar-avatar workspace-topbar-avatar-fallback" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($workspaceUser['name'], 0, 1, 'UTF-8'), 'UTF-8')) ?></span>
-          <?php endif; ?>
-          <span class="workspace-topbar-user-name"><strong><?= e($workspaceUser['name']) ?></strong><small><?= e($workspaceRoleLabel) ?></small></span>
-        </div>
-      </div>
-      <div class="workspace-topbar-right">
-        <div class="workspace-clock" aria-label="Date et heure de Kinshasa">
-          <time class="workspace-clock-date" datetime="<?= e($workspaceNow->format(DATE_ATOM)) ?>" data-workspace-date><?= e($workspaceNow->format('d/m/Y')) ?></time>
-          <time class="workspace-clock-time" datetime="<?= e($workspaceNow->format(DATE_ATOM)) ?>" data-workspace-time><?= e($workspaceNow->format('H:i:s')) ?></time>
-        </div>
-      </div>
-    </header>
 <?php endif; ?>
-<?php if ($flashMessage): ?>
-  <div class="<?= $isWorkspaceLayout ? 'workspace-flash' : 'container flash-wrap' ?>">
-    <div class="flash <?= e($flashMessage['type']) ?>" role="status"><?= e($flashMessage['message']) ?></div>
-  </div>
-<?php endif; ?>
-<main class="<?= $isWorkspaceLayout ? 'workspace-content' : '' ?>">
+<?php if ($flashMessage): ?><div class="flash <?= e($flashMessage['type']) ?>" role="status"><div class="wrap"><?= icon($flashMessage['type'] === 'error' ? 'warning-circle' : 'check-circle') ?><?= e($flashMessage['message']) ?></div></div><?php endif; ?>
+<main id="contenu"<?= $isWorkspace ? ' class="workspace-content"' : '' ?>>

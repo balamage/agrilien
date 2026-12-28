@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-const PRODUCT_CATEGORIES = ['Fruits & légumes', 'Céréales & légumineuses', 'Tubercules', 'Élevage', 'Café & cacao', 'Autres'];
-const PRODUCT_UNITS = ['kg', 'sac de 50 kg', 'pièce', 'litre', 'botte', 'caisse'];
+const PRODUCT_UNITS = ['kg', 'sac', 'sac de 50 kg', 'bassin', 'tonne', 'pièce', 'litre', 'botte', 'caisse'];
+const CURRENCIES = ['CDF' => 'Francs (FC)', 'USD' => 'Dollars ($)'];
 const TOWNS = ['Goma', 'Beni', 'Butembo', 'Rutshuru', 'Masisi', 'Walikale', 'Lubero', 'Nyiragongo'];
 
 // Keys match the product_reports.reason enum
@@ -14,7 +14,22 @@ const REPORT_REASONS = [
     'other' => 'Autre problème',
 ];
 
-function product_count(): int
+// Drawings and icons a category can use: recoltes/<key>.svg and #cat-<key> in icons.svg
+const CATEGORY_ART = [
+    'tubercules' => 'Pommes de terre',
+    'cereales' => 'Maïs',
+    'legumineuses' => 'Haricots',
+    'legumes' => 'Chou et tomates',
+    'fruits' => 'Avocat et bananes',
+    'elevage' => 'Vache',
+    'cafe' => 'Café',
+    'autres' => 'Panier',
+];
+
+/** @return array<string, string> category name => drawing, as managed in admin.php?view=categories */
+function product_categories(): array
 {
-    return (int) db()->query("SELECT COUNT(*) FROM products p JOIN users u ON u.id = p.user_id WHERE p.status = 'published' AND u.status = 'active' AND p.quantity > 0")->fetchColumn();
+    static $categories = null;
+
+    return $categories ??= db()->query("SELECT name, art FROM categories ORDER BY name = 'Autres', id")->fetchAll(PDO::FETCH_KEY_PAIR);
 }

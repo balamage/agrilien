@@ -10,8 +10,7 @@ $statement = db()->prepare("SELECT id, user_id, name FROM products WHERE id = :i
 $statement->execute(['id' => $productId ?: 0]);
 $product = $statement->fetch();
 if (!$product || (int) $product['user_id'] === (int) $reporter['id']) {
-    http_response_code(404);
-    exit('Cette annonce ne peut pas être signalée.');
+    abort(404, 'Cette annonce ne peut pas être signalée.');
 }
 
 $error = '';
@@ -50,18 +49,22 @@ $pageTitle = 'Signaler une annonce — Agrilien';
 $workspaceLayout = true;
 require __DIR__ . '/../templates/header.php';
 ?>
-<section class="auth-section">
-  <div class="container auth-layout">
-    <div class="auth-aside"><span class="eyebrow"><span class="eyebrow-line"></span> AIDEZ À GARDER LE MARCHÉ SÛR</span><h1>Votre confiance<br>compte <em>ici.</em></h1><p>Notre équipe examinera votre signalement. Un motif précis nous aide à agir plus rapidement.</p><div class="auth-aside-note">🌱 &nbsp;Annonce : <?= e($product['name']) ?></div></div>
-    <div class="auth-card"><span class="auth-card-icon">⚑</span><h2>Signaler une annonce</h2><p><?= e($product['name']) ?></p>
-      <?php if ($error): ?><div class="form-error"><?= e($error) ?></div><?php endif; ?>
-      <form method="post" class="form-stack">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-        <label>Motif<select name="reason" required><option value="">Choisir un motif</option><?php foreach (REPORT_REASONS as $value => $label): ?><option value="<?= e($value) ?>" <?= ($_POST['reason'] ?? '') === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
-        <label>Détails (facultatif)<textarea name="details" rows="4" maxlength="1000" placeholder="Indiquez les éléments utiles à vérifier…"><?= e($_POST['details'] ?? '') ?></textarea></label>
-        <button class="button button-dark button-full" type="submit">Envoyer le signalement <span>↗</span></button>
-      </form>
-    </div>
+<div class="intro-layout">
+  <div class="intro">
+    <p class="eyebrow">Aidez à garder le marché sûr</p>
+    <h1>Votre confiance<br>compte <em>ici.</em></h1>
+    <p>Notre équipe examinera votre signalement. Un motif précis nous aide à agir plus rapidement.</p>
+    <p class="intro-note"><?= icon('flag') ?>Annonce : <?= e($product['name']) ?></p>
   </div>
-</section>
+<div class="panel">
+  <h2>Signaler une annonce</h2>
+  <?php if ($error): ?><p class="form-error" role="alert"><?= icon('warning-circle') ?><?= e($error) ?></p><?php endif; ?>
+  <form method="post" class="form">
+    <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+    <label><span>Motif</span><select name="reason" required><option value="">Choisir</option><?php foreach (REPORT_REASONS as $value => $label): ?><option value="<?= e($value) ?>" <?= ($_POST['reason'] ?? '') === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
+    <label><span>Détails <small>facultatif</small></span><textarea name="details" rows="4" maxlength="1000"><?= e(is_string($_POST['details'] ?? null) ? $_POST['details'] : '') ?></textarea></label>
+    <button class="button" type="submit">Envoyer le signalement</button>
+  </form>
+</div>
+</div>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

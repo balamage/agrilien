@@ -1,119 +1,142 @@
 <?php
 require_once __DIR__ . '/../src/bootstrap.php';
 
-$search = trim((string) ($_GET['q'] ?? ''));
-$category = trim((string) ($_GET['categorie'] ?? ''));
-$location = trim((string) ($_GET['lieu'] ?? ''));
-$minimumPrice = is_numeric($_GET['prix_min'] ?? null) ? (float) $_GET['prix_min'] : null;
-$maximumPrice = is_numeric($_GET['prix_max'] ?? null) ? (float) $_GET['prix_max'] : null;
-$categories = ['Fruits & légumes', 'Céréales & légumineuses', 'Tubercules', 'Élevage', 'Café & cacao'];
-$sql = "SELECT p.*, u.name AS farmer_name, u.phone AS farmer_phone, u.verified_at
-        FROM products p JOIN users u ON u.id = p.user_id
-        WHERE p.status = 'published' AND u.status = 'active' AND p.quantity > 0";
+const PRODUCTS_PER_PAGE = 12;
+
+$input = static fn (string $name): string => is_string($_GET[$name] ?? null) ? trim($_GET[$name]) : '';
+$search = $input('q');
+$category = isset(product_categories()[$input('categorie')]) ? $input('categorie') : '';
+$town = in_array($input('lieu'), TOWNS, true) ? $input('lieu') : '';
+$currency = isset(CURRENCIES[$input('devise')]) ? $input('devise') : 'CDF';
+$minPrice = is_numeric($input('prix_min')) ? $input('prix_min') : '';
+$maxPrice = is_numeric($input('prix_max')) ? $input('prix_max') : '';
+$hasPriceRange = $minPrice !== '' || $maxPrice !== '';
+// francs and dollars are listed one after the other, because the app knows no exchange rate
+$sorts = ['' => ['Plus récentes', 'p.created_at DESC'], 'prix' => ['Prix croissant', 'p.currency, p.price'], 'prix_desc' => ['Prix décroissant', 'p.currency, p.price DESC']];
+$sort = isset($sorts[$input('tri')]) ? $input('tri') : '';
+$page = max(1, (int) $input('page'));
+
+$onSale = "FROM products p JOIN users u ON u.id = p.user_id WHERE p.status = 'published' AND u.status = 'active' AND p.quantity > 0";
+$columns = 'SELECT p.*, u.name AS farmer_name, u.phone AS farmer_phone, u.verified_at ';
+$where = $onSale;
 $params = [];
-if ($search !== '') {
-    $sql .= ' AND p.name LIKE :search';
-    $params['search'] = '%' . $search . '%';
+// each word must match, without its plural: « haricots » finds « Haricot rouge »
+foreach (preg_split('/\s+/u', mb_substr($search, 0, 100, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY) as $i => $word) {
+    $where .= " AND CONCAT_WS(' ', p.name, p.category) LIKE :word{$i}";
+    $params["word{$i}"] = '%' . addcslashes(mb_strlen($word, 'UTF-8') > 3 ? rtrim($word, 'sSxX') : $word, '%_\\') . '%';
 }
-if ($category !== '' && in_array($category, $categories, true)) {
-    $sql .= ' AND p.category = :category';
+if ($category !== '') {
+    $where .= ' AND p.category = :category';
     $params['category'] = $category;
 }
-if ($location !== '') {
-    $sql .= ' AND p.location LIKE :location';
-    $params['location'] = '%' . $location . '%';
+if ($town !== '') {
+    $where .= ' AND p.location = :town';
+    $params['town'] = $town;
 }
-if ($minimumPrice !== null && $minimumPrice >= 0) {
-    $sql .= ' AND p.price >= :minimum_price';
-    $params['minimum_price'] = $minimumPrice;
+if ($hasPriceRange) {
+    $where .= ' AND p.currency = :currency AND p.price BETWEEN :min_price AND :max_price';
+    $params += ['currency' => $currency, 'min_price' => $minPrice === '' ? 0 : $minPrice, 'max_price' => $maxPrice === '' ? 9999999999 : $maxPrice];
 }
-if ($maximumPrice !== null && $maximumPrice >= 0) {
-    $sql .= ' AND p.price <= :maximum_price';
-    $params['maximum_price'] = $maximumPrice;
-}
-$sql .= ' ORDER BY p.created_at DESC LIMIT 12';
-$statement = db()->prepare($sql);
+$statement = db()->prepare('SELECT COUNT(*) ' . $where);
+$statement->execute($params);
+$total = (int) $statement->fetchColumn();
+$pages = max(1, (int) ceil($total / PRODUCTS_PER_PAGE));
+$page = min($page, $pages);
+$statement = db()->prepare($columns . $where . ' ORDER BY ' . $sorts[$sort][1] . ', p.id DESC LIMIT ' . PRODUCTS_PER_PAGE . ' OFFSET ' . ($page - 1) * PRODUCTS_PER_PAGE);
 $statement->execute($params);
 $products = $statement->fetchAll();
-$availableProductCount = product_count();
+$onSaleCount = (int) db()->query('SELECT COUNT(*) ' . $onSale)->fetchColumn();
+$plural = static fn (int $number): string => $number === 1 ? '' : 's';
 
-$pageTitle = 'Agrilien — Le marché agricole du Nord-Kivu';
-$activePage = 'home';
+$filters = array_filter(['q' => $search, 'categorie' => $category, 'lieu' => $town, 'tri' => $sort, 'prix_min' => $minPrice, 'prix_max' => $maxPrice, 'devise' => $hasPriceRange ? $currency : ''], static fn (string $value): bool => $value !== '');
+$pageUrl = static fn (int $number): string => 'index.php?' . http_build_query($filters + ['page' => $number]) . '#marche';
+
+$pageTitle = 'Agrilien, le marché agricole du Nord-Kivu';
+$pageDescription = 'Achetez les récoltes du Nord-Kivu directement aux agriculteurs : prix, stock et lieu sur chaque annonce.';
 require __DIR__ . '/../templates/header.php';
 ?>
 <section class="hero">
-  <div class="hero-grain" aria-hidden="true"></div>
-  <div class="container hero-grid">
+  <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="hero-kicker"><span class="live-dot"></span> LE MARCHÉ AGRICOLE DU NORD-KIVU</span>
+      <p class="hero-kicker">Le marché agricole du Nord-Kivu</p>
       <h1>De la terre<br>à votre <em>table.</em></h1>
       <p class="hero-text">La belle récolte de nos agriculteurs, directement entre les mains de ceux qui la recherchent. Local, simple et juste.</p>
-      <div class="hero-actions">
-        <a class="button button-lime" href="#marche">Découvrir les produits <span>↘</span></a>
-      </div>
-      <div class="hero-proof">
-        <span class="hero-proof-mark" aria-hidden="true">✓</span>
-        <span><strong>Une plateforme de proximité.</strong><br>Échanges directs avec les producteurs du Nord-Kivu.</span>
-      </div>
+      <a class="button button-lime" href="#marche">Découvrir les produits<?= icon('arrow-left') ?></a>
+      <p class="hero-proof"><?= icon('check-circle') ?><span><strong>Une plateforme de proximité</strong>Échanges directs avec les producteurs du Nord-Kivu</span></p>
     </div>
     <div class="hero-visual">
       <div class="hero-image">
-        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85" alt="Champs verdoyants cultivés au cœur des collines">
-        <div class="image-shade"></div>
-        <div class="image-caption"><span class="caption-icon">✳</span><span>DU CHAMP AU MARCHÉ<small>Une agriculture qui rapproche</small></span></div>
+        <img src="assets/images/champ.webp" srcset="assets/images/champ-720.webp 720w, assets/images/champ.webp 1200w" sizes="(max-width: 1000px) 92vw, 560px" width="1200" height="675" alt="Champ cultivé au coucher du soleil" fetchpriority="high">
+        <p class="hero-caption"><?= icon('asterisk') ?><span><strong>Du champ au marché</strong>Une agriculture qui rapproche</span></p>
       </div>
-      <div class="harvest-card"><span class="harvest-icon">🌾</span><span><strong><?= $availableProductCount ?> produit<?= $availableProductCount === 1 ? '' : 's' ?></strong><small>disponible<?= $availableProductCount === 1 ? '' : 's' ?> au marché</small></span><span class="harvest-arrow">↗</span></div>
-      <span class="hero-stamp">CULTIVÉ<br>AU KIVU <b>✳</b></span>
+      <a class="harvest-card" href="#marche"><?= icon('cat-cereales') ?><span><strong><?= $onSaleCount ?> produit<?= $plural($onSaleCount) ?></strong>disponible<?= $plural($onSaleCount) ?> au marché</span></a>
+      <p class="hero-stamp">Cultivé<br>au Kivu<?= icon('asterisk') ?></p>
     </div>
   </div>
-  <div class="container hero-bottom"><span>01 — UNE TERRE, MILLE RICHESSES</span><span>↓ DÉFILER POUR EXPLORER</span></div>
+  <p class="wrap hero-bottom"><span>Une terre, mille richesses</span><span>Défiler pour explorer</span></p>
 </section>
 
-<section class="market-benefits" aria-label="Les engagements d’Agrilien">
-  <div class="container market-benefits-grid">
-    <article class="market-benefit"><span class="market-benefit-icon" aria-hidden="true">⌖</span><span><strong>Un marché local</strong><small>Des produits issus du Nord-Kivu</small></span></article>
-    <article class="market-benefit"><span class="market-benefit-icon" aria-hidden="true">↗</span><span><strong>Un contact direct</strong><small>Échangez avec l’agriculteur</small></span></article>
-    <article class="market-benefit"><span class="market-benefit-icon" aria-hidden="true">✓</span><span><strong>Une offre transparente</strong><small>Prix et disponibilités affichés</small></span></article>
-  </div>
+<section class="benefits" aria-label="Les engagements d’Agrilien">
+  <ul class="wrap">
+    <li><?= icon('map-pin') ?><span><strong>Un marché local</strong>Des produits issus du Nord-Kivu</span></li>
+    <li><?= icon('handshake') ?><span><strong>Un contact direct</strong>Échangez avec l’agriculteur</span></li>
+    <li><?= icon('eye') ?><span><strong>Une offre transparente</strong>Prix et disponibilités affichés</span></li>
+  </ul>
 </section>
 
-<section class="market-section section-space" id="marche">
-  <div class="container">
+<section class="market" id="marche">
+  <div class="wrap">
     <div class="section-heading">
-      <div><span class="eyebrow"><span class="eyebrow-line"></span> LE MARCHÉ LOCAL</span><h2>Les trésors de<br>nos <em>terres.</em></h2></div>
-      <div class="market-heading-note">
-        <p>Des produits frais, cultivés avec soin par les agriculteurs de notre région. Trouvez votre prochain approvisionnement.</p>
-        <span class="market-count"><strong><?= $availableProductCount ?></strong> produit<?= $availableProductCount === 1 ? '' : 's' ?> disponible<?= $availableProductCount === 1 ? '' : 's' ?></span>
+      <div><p class="eyebrow">Le marché local</p><h2>Les trésors de<br>nos <em>terres.</em></h2></div>
+      <p>Des produits frais, cultivés avec soin par les agriculteurs de notre région. Trouvez votre prochain approvisionnement.</p>
+    </div>
+    <form class="market-filters" action="index.php#marche" method="get" data-market-search>
+      <fieldset class="categories">
+        <legend class="sr-only">Catégorie</legend>
+        <?php foreach (['' => ''] + product_categories() as $item => $art): ?>
+          <label class="category"><input type="radio" name="categorie" value="<?= e($item) ?>" <?= $category === $item ? 'checked' : '' ?>><span><?= icon($item === '' ? 'storefront' : 'cat-' . $art) ?><?= $item === '' ? 'Tout voir' : e($item) ?></span></label>
+        <?php endforeach; ?>
+      </fieldset>
+      <div class="search-bar">
+        <?= icon('magnifying-glass') ?>
+        <input type="search" name="q" value="<?= e($search) ?>" placeholder="Haricots, maïs…" aria-label="Rechercher un produit" autocomplete="off">
+        <button class="button" type="submit">Rechercher</button>
       </div>
-    </div>
-    <div class="category-strip" aria-label="Catégories agricoles">
-      <?php foreach (array_slice($categories, 0, 5) as $item): ?>
-        <a class="category-tile <?= $category === $item ? 'selected' : '' ?>" href="index.php?<?= e(http_build_query(['categorie' => $item])) ?>#marche">
-          <span><?= product_icon($item) ?></span><strong><?= e($item) ?></strong>
-        </a>
-      <?php endforeach; ?>
-    </div>
-    <form class="market-tools" action="index.php#marche" method="get" data-market-search>
-      <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Rechercher un produit (ex. haricots)" autocomplete="off"><button type="submit">Rechercher <span>↗</span></button></label>
+      <div class="refine">
+        <label><span>Ville ou territoire</span><select name="lieu"><option value="">Partout</option><?php foreach (TOWNS as $item): ?><option <?= $town === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
+        <label><span>Trier par</span><select name="tri"><?php foreach ($sorts as $value => [$label]): ?><option value="<?= $value ?>" <?= $sort === $value ? 'selected' : '' ?>><?= $label ?></option><?php endforeach; ?></select></label>
+        <label><span>Prix minimum</span><input type="number" name="prix_min" min="0" step="any" value="<?= e($minPrice) ?>" inputmode="decimal"></label>
+        <label><span>Prix maximum</span><input type="number" name="prix_max" min="0" step="any" value="<?= e($maxPrice) ?>" inputmode="decimal"></label>
+        <label><span>Monnaie</span><select name="devise"><?php foreach (CURRENCIES as $value => $label): ?><option value="<?= $value ?>" <?= $currency === $value ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></label>
+      </div>
     </form>
-    <p class="market-search-status" data-market-status role="status" aria-live="polite" hidden></p>
-    <div class="product-grid" data-market-results aria-live="polite" aria-busy="false">
-      <?php if (!$products): ?>
-        <div class="empty-state"><span>🌱</span><h3>Aucun résultat trouvé</h3><p>Essayez un autre nom de produit ou modifiez vos filtres.</p><a class="text-link" href="index.php#marche">Voir tous les produits ↗</a></div>
+    <p class="market-status" data-market-status role="status" hidden></p>
+    <div data-market-results aria-busy="false">
+      <?php if ($products): ?>
+        <p class="market-total"><strong><?= $total ?></strong> produit<?= $plural($total) ?> disponible<?= $plural($total) ?></p>
+        <div class="products"><?php foreach ($products as $product) { require __DIR__ . '/../templates/product-card.php'; } ?></div>
+        <?php if ($pages > 1): ?>
+          <nav class="pages" aria-label="Pages du marché">
+            <?php if ($page > 1): ?><a class="button" href="<?= e($pageUrl($page - 1)) ?>">Page précédente</a><?php endif; ?>
+            <span>Page <?= $page ?> sur <?= $pages ?></span>
+            <?php if ($page < $pages): ?><a class="button" href="<?= e($pageUrl($page + 1)) ?>">Page suivante</a><?php endif; ?>
+          </nav>
+        <?php endif; ?>
+      <?php else: ?>
+        <div class="empty">
+          <img src="assets/images/recoltes/autres.svg" width="240" height="168" alt="">
+          <div><h3>Aucun résultat trouvé</h3><p>Essayez un nom plus court, une autre ville ou toutes les catégories.</p><a class="button" href="index.php#marche">Voir tous les produits</a></div>
+        </div>
       <?php endif; ?>
-      <?php foreach ($products as $product): ?>
-        <?php require __DIR__ . '/../templates/product-card.php'; ?>
-      <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section class="join-section">
-  <div class="container join-card">
-    <div class="join-symbol">✳</div>
-    <div><span class="eyebrow">VOTRE RÉCOLTE MÉRITE LE BON MARCHÉ</span><h2>Vous cultivez.<br>On vous <em>rapproche.</em></h2><p>Présentez vos produits à des acheteurs de toute la région, sans intermédiaire compliqué.</p></div>
-    <a class="button button-dark" href="inscription.php?role=farmer">Rejoindre la communauté <span>↗</span></a>
-    <span class="join-decoration">KIVU<br>✳<br>RDC</span>
+<section class="join">
+  <div class="wrap join-card">
+    <?= icon('asterisk') ?>
+    <div><p class="eyebrow">Votre récolte mérite le bon marché</p><h2>Vous cultivez.<br>On vous <em>rapproche.</em></h2><p>Présentez vos produits à des acheteurs de toute la région, sans intermédiaire compliqué.</p></div>
+    <a class="button" href="inscription.php?role=farmer">Rejoindre la communauté<?= icon('arrow-left') ?></a>
   </div>
 </section>
 <?php require __DIR__ . '/../templates/footer.php'; ?>

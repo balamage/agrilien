@@ -12,3 +12,11 @@ function create_notification(int $userId, string $type, string $title, string $m
         'link' => $link,
     ]);
 }
+
+function unread_notifications(int $userId): int
+{
+    $statement = db()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND read_at IS NULL');
+    $statement->execute(['user_id' => $userId]);
+
+    return (int) $statement->fetchColumn();
+}
